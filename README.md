@@ -118,6 +118,24 @@ consistency, stamina and, once, reading), template reports pass every check; on 
 a third of the practice maps fall inside the recommender's first star range, before it
 widens.
 
+A judge model grades what the checks can't see: whether real numbers are used sensibly.
+The rubric has five criteria, each 1 to 5 with a reason: numbers used correctly,
+explanations backed by the evidence, a plan that fits each weakness, practice maps used
+for their skill, and specific to the player. Reports are saved once (a local model takes
+minutes each) under `evals/results/<writer>/`, then judged, and graded by hand to measure
+how far the judge can be trusted (how often it agrees with a person, within one point,
+and whether it's kinder or harsher):
+
+```bash
+uv run python -m osu_coach.evals report --model ollama:qwen3:8b --limit 5
+uv run python -m osu_coach.evals judge --writer ollama:qwen3:8b --judge ollama:bonsai-2:9b
+uv run python -m osu_coach.evals grade --writer ollama:qwen3:8b   # asks you for each grade
+```
+
+The judge is a different model family from the writer (bonsai-2:9b, `ollama pull
+bonsai-2:9b`), so it doesn't share the writer's blind spots; about 2.5 minutes a report
+on a laptop CPU.
+
 ### Frontend
 
 React + TypeScript, built with Vite, in [`frontend/`](frontend). With the API running
@@ -164,7 +182,7 @@ every push.
 On Windows, async database code needs a selector event loop (psycopg can't use the
 default one); `tests/conftest.py` sets it for the tests, and the worker task sets it too.
 
-**Unit tests** ([`tests/unit/`](tests/unit), 1296 tests): call the code directly with nothing
+**Unit tests** ([`tests/unit/`](tests/unit), 1341 tests): call the code directly with nothing
 running. `respx` fakes the osu! token endpoint (and blocks any unmocked request),
 `fakeredis` stands in for Redis, and the rate limiter gets a fake clock, so a 60 s window
 runs instantly.
@@ -480,6 +498,28 @@ would bring back the wait this avoids).
 - The summary and the command: pass rates and means, fallbacks and failures listed;
   `check` passing, failing (exit 1), with no cases, and limited; `export` needing players
 
+*Eval judge* (45), with a fake judge model and hand-built cases:
+- Saved results: one folder per writer (`ollama:qwen3:8b` -> `ollama_qwen3_8b`, no model
+  -> `template`), JSON with LF on every system, read back in file-name order, nothing for
+  a folder that doesn't exist, and grades only from 1 to 5
+- What the judge sees: the scores, the practice maps with the skill and comfort level
+  they were picked for (or that none were), and the report as the player reads it (the
+  evidence, a model's explanations, the plan, and the maps shown with it); the prompt has
+  every criterion with what a 1 and a 5 look like; the answer schema has one grade per
+  criterion, 1 to 5
+- Grading: grades kept in the rubric's order whatever order they come in; what the judge
+  is asked (the rules, the prompt, the schema, no tools); and an unreachable judge, an
+  answer that isn't JSON, a score of 9, a missing criterion, or none each say why
+- Summaries: means without failed judgements; agreement (the share the same, within one,
+  and kinder or harsher on average) only on reports both a person and the judge graded,
+  and only on the criteria both graded
+- The commands: `report` saves each report with its checks and fails when a check does;
+  `judge` grades and saves, prints means and the lowest grades with their reasons, says
+  why a report wasn't graded, and needs saved reports and a model; `grade` (with scripted
+  answers) asks again on a 9, keeps a note, saves nothing for a report left half graded
+  with `q`, skips reports already graded, and shows the agreement afterwards; the
+  commands write UTF-8 ("★" can't go through Windows's piped codepage; it crashed)
+
 *LLM coaching report* (44), with a fake model that replays scripted answers:
 - The four tools, by the brief's names: the skill profile with every skill's evidence,
   the replays (raw UR, notes per pattern), misses by pattern worst first, the practice
@@ -597,7 +637,7 @@ statements are compiled to Postgres SQL:
 - The response has exactly the profile's fields, with the time in UTC; a username, a
   decimal or no id at all isn't an osu! id (`422`, `404`); the endpoint is documented
 
-**Integration tests** ([`tests/integration/`](tests/integration), 294 tests): use real
+**Integration tests** ([`tests/integration/`](tests/integration), 295 tests): use real
 Redis, real time, real processes, and the real osu! API with the credentials in `.env`.
 They skip with the reason if Redis isn't running (`docker compose up -d redis`) or the
 credentials are missing, and clean up their Redis keys even if a check fails.
@@ -844,6 +884,10 @@ a model's steps come first, in order, and the report last; a model that fails st
 streams the template with the reason; an unexpected failure is an `error` event rather
 than a cut-off; a `404` or `409` is known before streaming, so it's a plain JSON error;
 and without asking for a stream, it's JSON as before.
+
+*A real judge* (1, needs Ollama with bonsai-2:9b or `OLLAMA_JUDGE_MODEL` pulled; skips
+with the reason otherwise, as in CI): it grades a template report on every criterion,
+in order, 1 to 5 with a reason, or says why it couldn't (about 2 minutes).
 
 *A real model* (1, needs Ollama with the model pulled; skips with the reason otherwise,
 as in CI): `qwen3:8b` (or `OLLAMA_TEST_MODEL`) writes a report on hand-written facts in
@@ -1236,6 +1280,15 @@ Both suites were checked against deliberately broken code:
   first-range share over 10, and `check` always passing. Three first got through, all
   gaps in the tests, and fixing one found a real bug (the sort order differing between
   Windows and Linux)
+- The judge (20 breaks): colons kept in folder names, CRLF on Windows, files in path order
+  (Windows compares paths ignoring case), any score allowed, the maps' skill or the maps
+  or the evidence not shown, the rubric without its anchors, grades in the judge's order,
+  missing grades accepted, an unreachable judge crashing, within two counted as within
+  one, kinder and harsher swapped, unmatched criteria compared, checks not saved, graded
+  reports asked again, any number taken as a grade, no agreement shown, and output not
+  UTF-8. One first got through (a hand grade missing a criterion; a test was added), and
+  one wasn't a break: a guard for a missing folder did nothing (`glob` finds nothing
+  there), so it was removed
 
 `.gitattributes` marks `.osu` files as binary: git's `\r\n` to `\n` conversion would change
 a map file's MD5 and break the fixtures on other machines.
@@ -1294,7 +1347,8 @@ src/osu_coach/
   coach.py     a coaching report from a player's facts (the template report)
   coach_llm.py the report's words by an LLM: tools, the number check, the fallback
   llm.py       a small interface to chat models; Ollama (local, free) behind it
-  evals/       eval cases (cases.py), the automatic checks (checks.py), the command
+  evals/       eval cases (cases.py), the automatic checks (checks.py), the judge and
+               its rubric (judge.py), saved results (results.py), the commands
 migrations/    Alembic
 evals/cases/   the eval cases, one player each, as JSON
 frontend/      React + TypeScript (Vite): src/api.ts calls the API, src/types.ts its responses,
