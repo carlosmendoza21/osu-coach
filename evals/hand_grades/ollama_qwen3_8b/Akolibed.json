@@ -1,0 +1,32 @@
+{
+ "case": "Akolibed",
+ "writer": "ollama:qwen3:8b",
+ "grades": [
+  {
+   "criterion": "numbers",
+   "score": 4,
+   "reason": ""
+  },
+  {
+   "criterion": "evidence",
+   "score": 3,
+   "reason": ""
+  },
+  {
+   "criterion": "plan",
+   "score": 4,
+   "reason": ""
+  },
+  {
+   "criterion": "maps",
+   "score": 4,
+   "reason": ""
+  },
+  {
+   "criterion": "specific",
+   "score": 3,
+   "reason": ""
+  }
+ ],
+ "note": ""
+}

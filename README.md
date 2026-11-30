@@ -133,8 +133,34 @@ uv run python -m osu_coach.evals grade --writer ollama:qwen3:8b   # asks you for
 ```
 
 The judge is a different model family from the writer (bonsai-2:9b, `ollama pull
-bonsai-2:9b`), so it doesn't share the writer's blind spots; about 2.5 minutes a report
+bonsai-2:9b`), so it doesn't share the writer's blind spots; about 3.5 minutes a report
 on a laptop CPU.
+
+The saved reports, judgements and hand grades are committed, and
+[`evals/REPORT.md`](evals/REPORT.md) is built from them. CI runs the checks again on every
+saved report, so a change to a check, a case or a saved result that changes an outcome
+fails the build without running a model:
+
+```bash
+uv run python -m osu_coach.evals recheck     # 1 if any saved result no longer matches
+uv run python -m osu_coach.evals summarize   # rebuild evals/REPORT.md
+```
+
+What the first run shows (10 qwen3:8b reports, 26 templates, 5 graded by hand):
+
+- The guard works. Every report passed the automatic checks, and qwen3:8b's words were
+  used in 9 of 10; the tenth was refused for numbers that aren't facts (90 and 10.5),
+  and the template went out instead. A refused answer is kept with the report
+  (`rejected_words`) to see why.
+- The judge rates qwen3:8b's words below the templates on every criterion; it's weakest
+  on evidence (2.8 of 5) and plan (2.9): explanations that repeat their evidence instead
+  of saying what it means, and generic steps.
+- The judge can't be trusted on one report. Against hand grades it gave the same grade
+  0-60% of the time and was within one 40-80% of the time; on two of the five reports it
+  was 3-4 points off on a criterion (1s for a report graded all 5s by hand), and it gave
+  a template a 1 for numbers, though a template's numbers are the facts. Its averages are
+  a rough signal; the automatic checks are what to rely on. Five reports is a small
+  sample, and the cases are mostly top players.
 
 ### Frontend
 
@@ -175,14 +201,13 @@ uv run pytest                  # unit tests (default)
 uv run pytest -m integration   # live tests: real Postgres, Redis and osu! API
 ```
 
-CI runs the unit tests and the Postgres tests (tables, migrations, sync and the players
-endpoint) on
-every push.
+CI runs the unit tests, the Postgres tests (tables, migrations, sync and the players
+endpoint) and the evals that need no model (`check` and `recheck`) on every push.
 
 On Windows, async database code needs a selector event loop (psycopg can't use the
 default one); `tests/conftest.py` sets it for the tests, and the worker task sets it too.
 
-**Unit tests** ([`tests/unit/`](tests/unit), 1341 tests): call the code directly with nothing
+**Unit tests** ([`tests/unit/`](tests/unit), 1370 tests): call the code directly with nothing
 running. `respx` fakes the osu! token endpoint (and blocks any unmocked request),
 `fakeredis` stands in for Redis, and the rate limiter gets a fake clock, so a 60 s window
 runs instantly.
@@ -520,14 +545,33 @@ would bring back the wait this avoids).
   with `q`, skips reports already graded, and shows the agreement afterwards; the
   commands write UTF-8 ("★" can't go through Windows's piped codepage; it crashed)
 
-*LLM coaching report* (44), with a fake model that replays scripted answers:
+*Eval report* (24), on saved results built by hand in a temporary folder:
+- Writers: only folders with saved reports (not one with judgements only), by name, and
+  none for a missing folder
+- Re-checking: an unchanged report is the same; a flipped result names its check (each
+  one, when two flip), a check added or removed since says so, a case changed since (its
+  maps now played) or gone is a difference
+- The report: percentages (0 of 0 without dividing by zero), the weakest skills counted
+  most first; with nothing saved, no judge section and "No hand grades yet"; the checks
+  table per writer (words used, all passed, first-range share, mean time), why words
+  weren't used and which checks failed; the judge's means per criterion (a failed
+  judgement left out), the 8 lowest grades lowest first; the agreement table, and none
+  for hand grades without judgements
+- The commands: `recheck` passing on unchanged reports, failing on a changed one (naming
+  it) and with nothing saved (a wrong folder in CI isn't a pass); `summarize` writing the
+  report with LF into a new folder
+- The committed `evals/REPORT.md` matches one rebuilt from the committed results on the
+  day it says it was built, so a result can't change without the report
+
+*LLM coaching report* (49), with a fake model that replays scripted answers:
 - The four tools, by the brief's names: the skill profile with every skill's evidence,
   the replays (raw UR, notes per pattern), misses by pattern worst first, the practice
   maps; without replays or maps they say so; an unknown tool is an answer, not a crash
 - The number check: facts include the evidence's numbers and every tool's raw values
   (a UR of 85.25 may be written 85.3); counts up to 10 written whole are fine; a decimal
   ("AR 8.0") must be a fact; 0.05 of rounding allowed and no more; a thousands comma
-  read as one number; every part of the words checked
+  read as one number; osu!'s judgement names ("100s", "300s") aren't numbers, but a bare
+  300, "1300s" and "150s" are; every part of the words checked
 - Merging: the facts stay code's (the weaknesses, their order, scores, evidence,
   strengths and maps) and only the words are the model's, whatever order it wrote them
   in; a weakness left out, or a number not in the facts, is refused
@@ -1289,6 +1333,11 @@ Both suites were checked against deliberately broken code:
   UTF-8. One first got through (a hand grade missing a criterion; a test was added), and
   one wasn't a break: a guard for a missing folder did nothing (`glob` finds nothing
   there), so it was removed
+- The eval report (13 breaks): judgement names matched inside numbers or not removed, a
+  refused answer not kept, `recheck` never finding a difference or missing a check added,
+  passing with nothing saved, judged-only folders as writers, lowest grades not capped or
+  not sorted, the report written with CRLF, time per report summed, agreement shown
+  without judgements, and a saved result changed without rebuilding the report
 
 `.gitattributes` marks `.osu` files as binary: git's `\r\n` to `\n` conversion would change
 a map file's MD5 and break the fixtures on other machines.
@@ -1348,9 +1397,13 @@ src/osu_coach/
   coach_llm.py the report's words by an LLM: tools, the number check, the fallback
   llm.py       a small interface to chat models; Ollama (local, free) behind it
   evals/       eval cases (cases.py), the automatic checks (checks.py), the judge and
-               its rubric (judge.py), saved results (results.py), the commands
+               its rubric (judge.py), saved results (results.py), REPORT.md and
+               re-checking (summary.py), the commands
 migrations/    Alembic
 evals/cases/   the eval cases, one player each, as JSON
+evals/results/ saved reports and judgements, one folder per writer
+evals/hand_grades/ grades given by hand, one folder per writer
+evals/REPORT.md    the eval results, built from the two above
 frontend/      React + TypeScript (Vite): src/api.ts calls the API, src/types.ts its responses,
                src/pages/ the pages (home, player, upload, replay), src/components/ the
                parts they share

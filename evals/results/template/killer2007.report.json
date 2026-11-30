@@ -1,0 +1,218 @@
+{
+ "case": "killer2007",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 8251785,
+  "username": "killer2007",
+  "source": "template",
+  "summary": "killer2007's strongest skill is aim (100/100) and the weakest is consistency (84/100), from 50 plays.",
+  "strengths": [
+   {
+    "skill": "aim",
+    "score": 100.0,
+    "evidence": [
+     "Your 10 hardest-aim passes average 4.93 aim difficulty (the hardest: 5.18).",
+     "Those plays average 2.6 misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "speed",
+    "score": 100.0,
+    "evidence": [
+     "Your 10 fastest passes average 5.42 speed difficulty, at 98.1% accuracy."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "consistency",
+    "score": 84.0,
+    "evidence": [
+     "You hold 85% of a map's combo on average, with 0.9 misses per play.",
+     "33 of your 50 plays have no misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "reading",
+    "score": 96.3,
+    "evidence": [
+     "The highest AR you've passed is 10.7; your plays average AR 10.5.",
+     "48 of your 50 plays use Hidden."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "stamina",
+    "score": 100.0,
+    "evidence": [
+     "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 2124."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "consistency",
+    "text": "Play the practice maps below aiming for full combos rather than score: finish every attempt instead of restarting at the first miss."
+   },
+   {
+    "skill": "reading",
+    "text": "Then reading (96/100): play maps with a higher approach rate than you're used to, then try familiar ones with Hidden."
+   },
+   {
+    "skill": "stamina",
+    "text": "Then stamina (100/100): pick maps with long streams and hold your tapping to the end of each one."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 3954641,
+    "name": "DragonForce - Astral Empire [Break of Dawn]",
+    "star_rating": 9.18,
+    "reason": "5:17 of play to hold a combo through; 9.2★, 1.1★ below your comfort level (10.3★)"
+   },
+   {
+    "beatmap_id": 4862041,
+    "name": "UNDEAD CORPORATION - MEGALOMANIA [YUMERIOS' ULTRA]",
+    "star_rating": 9.17,
+    "reason": "4:25 of play to hold a combo through; 9.2★, 1.1★ below your comfort level (10.3★)"
+   },
+   {
+    "beatmap_id": 5653824,
+    "name": "Inferi - The Ophidian Form [Fleshcoil]",
+    "star_rating": 9.47,
+    "reason": "5:20 of play to hold a combo through; 9.5★, 0.8★ below your comfort level (10.3★)"
+   },
+   {
+    "beatmap_id": 5774158,
+    "name": "Demonic Resurrection - The Eye Of Eternity [Greater than Gods]",
+    "star_rating": 10.36,
+    "reason": "5:59 of play to hold a combo through; 10.4★, right at your comfort level (10.3★)"
+   },
+   {
+    "beatmap_id": 5556876,
+    "name": "Demon King - And He Shut His Eyes in Anguish [O'Evil King Ekthelion]",
+    "star_rating": 9.98,
+    "reason": "4:53 of play to hold a combo through; 10.0★, 0.3★ below your comfort level (10.3★)"
+   },
+   {
+    "beatmap_id": 3885119,
+    "name": "Lorna Shore - Pain Remains II: After All I've Done, I'll Disappear [In a Sea of Fire]",
+    "star_rating": 9.4,
+    "reason": "5:03 of play to hold a combo through; 9.4★, 0.9★ below your comfort level (10.3★)"
+   },
+   {
+    "beatmap_id": 5640431,
+    "name": "Xanthochroid - In Putris Stagnum [Mirage]",
+    "star_rating": 9.14,
+    "reason": "6:09 of play to hold a combo through; 9.1★, 1.2★ below your comfort level (10.3★)"
+   },
+   {
+    "beatmap_id": 4904540,
+    "name": "xi - FREEDOM DiVE [Arles]",
+    "star_rating": 9.68,
+    "reason": "3:50 of play to hold a combo through; 9.7★, 0.6★ below your comfort level (10.3★)"
+   },
+   {
+    "beatmap_id": 2128030,
+    "name": "SOOOO - Happppy song [i am a blessing to the world.]",
+    "star_rating": 9.72,
+    "reason": "5:06 of play to hold a combo through; 9.7★, 0.6★ below your comfort level (10.3★)"
+   },
+   {
+    "beatmap_id": 4106914,
+    "name": "Camellia feat. Nanahira - Kizuitara Shunkashuutou (Cut Ver.) [Ephemeral]",
+    "star_rating": 9.35,
+    "reason": "2:14 of play to hold a combo through; 9.3★, 1.0★ below your comfort level (10.3★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['consistency', 'reading', 'stamina'], expected ['consistency', 'reading', 'stamina']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['aim', 'speed'], expected ['aim', 'speed']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['consistency', 'reading', 'stamina']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for consistency, weakest is consistency",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "8.13-11.63",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "30% in 9.63-10.13",
+   "value": 0.3
+  },
+  {
+   "name": "maps: each has some consistency need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

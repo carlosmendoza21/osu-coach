@@ -1,0 +1,222 @@
+{
+ "case": "mrekk",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 7562902,
+  "username": "mrekk",
+  "source": "template",
+  "summary": "mrekk's strongest skill is aim (100/100) and the weakest is consistency (70/100), from 59 plays and 2 uploaded replay(s).",
+  "strengths": [
+   {
+    "skill": "aim",
+    "score": 100.0,
+    "evidence": [
+     "Your 10 hardest-aim passes average 7.47 aim difficulty (the hardest: 7.64).",
+     "Those plays average 7.4 misses.",
+     "In your 2 uploaded replay(s) you miss 0.0% of 383 jump notes."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "accuracy",
+    "score": 100.0,
+    "evidence": [
+     "Your average accuracy is 98.0% over 59 plays (best 99.77%).",
+     "The highest OD you've passed is 11.1.",
+     "Your 2 uploaded replay(s) average 67.8 UR (unstable rate: lower is steadier timing)."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "consistency",
+    "score": 69.5,
+    "evidence": [
+     "You hold 71% of a map's combo on average, with 3.1 misses per play.",
+     "17 of your 59 plays have no misses.",
+     "In your 2 uploaded replay(s) you miss 0 of 5094 notes (0.0%)."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "stamina",
+    "score": 83.2,
+    "evidence": [
+     "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 1811."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "speed",
+    "score": 92.1,
+    "evidence": [
+     "Your 10 fastest passes average 4.60 speed difficulty, at 98.1% accuracy.",
+     "In your 2 uploaded replay(s) you miss 0.0% of 3133 stream notes."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "consistency",
+    "text": "Play the practice maps below aiming for full combos rather than score: finish every attempt instead of restarting at the first miss."
+   },
+   {
+    "skill": "stamina",
+    "text": "Then stamina (83/100): pick maps with long streams and hold your tapping to the end of each one."
+   },
+   {
+    "skill": "speed",
+    "text": "Then speed (92/100): pick stream maps a little above your level and keep your tapping even through each stream."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 4106914,
+    "name": "Camellia feat. Nanahira - Kizuitara Shunkashuutou (Cut Ver.) [Ephemeral]",
+    "star_rating": 9.35,
+    "reason": "2:14 of play to hold a combo through; 9.3★, 3.1★ below your comfort level (12.5★)"
+   },
+   {
+    "beatmap_id": 5489690,
+    "name": "Jeff Williams feat. Casey Lee Williams - Armed and Ready [Soaring Fantasy]",
+    "star_rating": 9.78,
+    "reason": "4:52 of play to hold a combo through; 9.8★, 2.7★ below your comfort level (12.5★)"
+   },
+   {
+    "beatmap_id": 4669413,
+    "name": "Green Day - Bang Bang [Class of '09]",
+    "star_rating": 9.23,
+    "reason": "2:53 of play to hold a combo through; 9.2★, 3.3★ below your comfort level (12.5★)"
+   },
+   {
+    "beatmap_id": 5043508,
+    "name": "Yousei Teikoku - Kyouki Chinden (TV Size) [Merciless]",
+    "star_rating": 10.19,
+    "reason": "1:32 of play to hold a combo through; 10.2★, 2.3★ below your comfort level (12.5★)"
+   },
+   {
+    "beatmap_id": 5377716,
+    "name": "Juztan - #WE <3 YURI [<3]",
+    "star_rating": 9.46,
+    "reason": "6:19 of play to hold a combo through; 9.5★, 3.0★ below your comfort level (12.5★)"
+   },
+   {
+    "beatmap_id": 3023414,
+    "name": "[Kyoro] - Mochio- [Fatal]",
+    "star_rating": 10.4,
+    "reason": "1:14 of play to hold a combo through; 10.4★, 2.1★ below your comfort level (12.5★)"
+   },
+   {
+    "beatmap_id": 3954641,
+    "name": "DragonForce - Astral Empire [Break of Dawn]",
+    "star_rating": 9.18,
+    "reason": "5:17 of play to hold a combo through; 9.2★, 3.3★ below your comfort level (12.5★)"
+   },
+   {
+    "beatmap_id": 2128030,
+    "name": "SOOOO - Happppy song [i am a blessing to the world.]",
+    "star_rating": 9.72,
+    "reason": "5:06 of play to hold a combo through; 9.7★, 2.8★ below your comfort level (12.5★)"
+   },
+   {
+    "beatmap_id": 5556876,
+    "name": "Demon King - And He Shut His Eyes in Anguish [O'Evil King Ekthelion]",
+    "star_rating": 9.98,
+    "reason": "4:53 of play to hold a combo through; 10.0★, 2.5★ below your comfort level (12.5★)"
+   },
+   {
+    "beatmap_id": 4862041,
+    "name": "UNDEAD CORPORATION - MEGALOMANIA [YUMERIOS' ULTRA]",
+    "star_rating": 9.17,
+    "reason": "4:25 of play to hold a combo through; 9.2★, 3.3★ below your comfort level (12.5★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['consistency', 'stamina', 'speed'], expected ['consistency', 'stamina', 'speed']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['aim', 'accuracy'], expected ['aim', 'accuracy']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['consistency', 'stamina', 'speed']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for consistency, weakest is consistency",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "8.13-11.63",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "30% in 9.63-10.13",
+   "value": 0.3
+  },
+  {
+   "name": "maps: each has some consistency need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

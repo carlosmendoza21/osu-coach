@@ -1,0 +1,218 @@
+{
+ "case": "-Rogue-",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 6607194,
+  "username": "-Rogue-",
+  "source": "template",
+  "summary": "-Rogue-'s strongest skill is consistency (84/100) and the weakest is stamina (48/100), from 50 plays.",
+  "strengths": [
+   {
+    "skill": "consistency",
+    "score": 84.3,
+    "evidence": [
+     "You hold 87% of a map's combo on average, with 1.1 misses per play.",
+     "31 of your 50 plays have no misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "aim",
+    "score": 76.6,
+    "evidence": [
+     "Your 10 hardest-aim passes average 3.52 aim difficulty (the hardest: 3.66).",
+     "Those plays average 3.6 misses."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "stamina",
+    "score": 48.5,
+    "evidence": [
+     "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 291."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "speed",
+    "score": 59.1,
+    "evidence": [
+     "Your 10 fastest passes average 2.65 speed difficulty, at 92.0% accuracy."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "reading",
+    "score": 73.8,
+    "evidence": [
+     "The highest AR you've passed is 10.0; your plays average AR 10.0.",
+     "2 of your 50 plays use Hidden."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "stamina",
+    "text": "Play the practice maps below for their long streams, and try to hold your tapping to the end of each before worrying about accuracy."
+   },
+   {
+    "skill": "speed",
+    "text": "Then speed (59/100): pick stream maps a little above your level and keep your tapping even through each stream."
+   },
+   {
+    "skill": "reading",
+    "text": "Then reading (74/100): play maps with a higher approach rate than you're used to, then try familiar ones with Hidden."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 4961220,
+    "name": "SHIKI - Pure Ruby (Game Ver.) [Collab Another]",
+    "star_rating": 6.51,
+    "reason": "29% of its notes in streams of 16+ at 178 BPM; 6.5★, 0.6★ above your comfort level (5.9★)"
+   },
+   {
+    "beatmap_id": 5285756,
+    "name": "Erio o Kamattechan - Os-Uchuujin (Asterisk Makina Remix) [Kitto anata shika jushin dekinai no]",
+    "star_rating": 6.38,
+    "reason": "33% of its notes in streams of 16+ at 175 BPM; 6.4★, 0.5★ above your comfort level (5.9★)"
+   },
+   {
+    "beatmap_id": 5080973,
+    "name": "goreshit - look at me tenderly [(>///<)]",
+    "star_rating": 6.51,
+    "reason": "31% of its notes in streams of 16+ at 192 BPM; 6.5★, 0.6★ above your comfort level (5.9★)"
+   },
+   {
+    "beatmap_id": 5061151,
+    "name": "Jun Ishikawa - Green Greens [Mekadon's Super Ability]",
+    "star_rating": 6.45,
+    "reason": "39% of its notes in streams of 16+ at 181 BPM; 6.5★, 0.5★ above your comfort level (5.9★)"
+   },
+   {
+    "beatmap_id": 2126752,
+    "name": "Victorius - Twilight Skies [Born to Conquer the Universe]",
+    "star_rating": 6.57,
+    "reason": "34% of its notes in streams of 16+ at 180 BPM; 6.6★, 0.7★ above your comfort level (5.9★)"
+   },
+   {
+    "beatmap_id": 4599213,
+    "name": "Dragon Guardian - Tenkai e no Kippu [Our Ascension to Heaven]",
+    "star_rating": 6.51,
+    "reason": "29% of its notes in streams of 16+ at 190 BPM; 6.5★, 0.6★ above your comfort level (5.9★)"
+   },
+   {
+    "beatmap_id": 5114204,
+    "name": "Batushka - Pesn' 8 [From Hell I Rose]",
+    "star_rating": 6.19,
+    "reason": "33% of its notes in streams of 16+ at 180 BPM; 6.2★, 0.3★ above your comfort level (5.9★)"
+   },
+   {
+    "beatmap_id": 3928577,
+    "name": "Leah Kate - Life Sux (Sped Up Ver.) [Mommy Sucks]",
+    "star_rating": 6.22,
+    "reason": "39% of its notes in streams of 16+ at 181 BPM; 6.2★, 0.3★ above your comfort level (5.9★)"
+   },
+   {
+    "beatmap_id": 2872154,
+    "name": "Serenity - Lionheart [Extreme]",
+    "star_rating": 6.51,
+    "reason": "44% of its notes in streams of 16+ at 180 BPM; 6.5★, 0.6★ above your comfort level (5.9★)"
+   },
+   {
+    "beatmap_id": 4934522,
+    "name": "xi - Aragami (Short Ver.) [sytho's Extra]",
+    "star_rating": 6.52,
+    "reason": "37% of its notes in streams of 16+ at 196 BPM; 6.5★, 0.6★ above your comfort level (5.9★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['stamina', 'speed', 'reading'], expected ['stamina', 'speed', 'reading']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['consistency', 'aim'], expected ['consistency', 'aim']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['stamina', 'speed', 'reading']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for stamina, weakest is stamina",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "4.62-8.12",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "100% in 6.12-6.62",
+   "value": 1.0
+  },
+  {
+   "name": "maps: each has some stamina need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

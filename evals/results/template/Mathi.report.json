@@ -1,0 +1,218 @@
+{
+ "case": "Mathi",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 5339515,
+  "username": "Mathi",
+  "source": "template",
+  "summary": "Mathi's strongest skill is aim (100/100) and the weakest is consistency (84/100), from 51 plays.",
+  "strengths": [
+   {
+    "skill": "aim",
+    "score": 100.0,
+    "evidence": [
+     "Your 10 hardest-aim passes average 5.30 aim difficulty (the hardest: 5.71).",
+     "Those plays average 5.6 misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "speed",
+    "score": 100.0,
+    "evidence": [
+     "Your 10 fastest passes average 4.52 speed difficulty, at 98.7% accuracy."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "consistency",
+    "score": 83.6,
+    "evidence": [
+     "You hold 84% of a map's combo on average, with 1.6 misses per play.",
+     "31 of your 51 plays have no misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "reading",
+    "score": 92.2,
+    "evidence": [
+     "The highest AR you've passed is 10.7; your plays average AR 10.3.",
+     "34 of your 51 plays use Hidden."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "stamina",
+    "score": 99.6,
+    "evidence": [
+     "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 2153."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "consistency",
+    "text": "Play the practice maps below aiming for full combos rather than score: finish every attempt instead of restarting at the first miss."
+   },
+   {
+    "skill": "reading",
+    "text": "Then reading (92/100): play maps with a higher approach rate than you're used to, then try familiar ones with Hidden."
+   },
+   {
+    "skill": "stamina",
+    "text": "Then stamina (100/100): pick maps with long streams and hold your tapping to the end of each one."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 3623106,
+    "name": "Gram vs. Kobaryo - Yggdrasil [Relentlessness]",
+    "star_rating": 9.06,
+    "reason": "6:12 of play to hold a combo through; 9.1★, 0.5★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 1172819,
+    "name": "BLANKFIELD - Goodbye [Intense]",
+    "star_rating": 8.89,
+    "reason": "4:46 of play to hold a combo through; 8.9★, 0.6★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 3206205,
+    "name": "Demetori - Shinkou wa Hakanaki Ningen no Tame ni ~ Jehovah's YaHVeH [Collab Extra Stage]",
+    "star_rating": 8.62,
+    "reason": "5:00 of play to hold a combo through; 8.6★, 0.9★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 2049467,
+    "name": "Renard - Because Maybe! pt. 3 [Marathon]",
+    "star_rating": 8.89,
+    "reason": "14:58 of play to hold a combo through; 8.9★, 0.6★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 4124721,
+    "name": "Zornheym - Trifecta of Horrors [Bound By Horrors Old And Gone]",
+    "star_rating": 9.0,
+    "reason": "5:15 of play to hold a combo through; 9.0★, 0.5★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 5653824,
+    "name": "Inferi - The Ophidian Form [Fleshcoil]",
+    "star_rating": 9.47,
+    "reason": "5:20 of play to hold a combo through; 9.5★, right at your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 3513235,
+    "name": "ryu5150 - My spirit lives on [Vermasium vs. Agent5d: The Fight For Freedom]",
+    "star_rating": 8.72,
+    "reason": "6:29 of play to hold a combo through; 8.7★, 0.8★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 5688541,
+    "name": "ShadowStrike - A Dream Of Stars [Destiny]",
+    "star_rating": 8.66,
+    "reason": "6:24 of play to hold a combo through; 8.7★, 0.8★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 1874165,
+    "name": "Unlucky Morpheus - Angreifer [Scharfrichter]",
+    "star_rating": 8.92,
+    "reason": "6:18 of play to hold a combo through; 8.9★, 0.6★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 1031991,
+    "name": "Imperial Circus Dead Decadence - Yomi yori Kikoyu, Koukoku no Tou to Honoo no Shoujo. [Kyouaku]",
+    "star_rating": 8.92,
+    "reason": "7:53 of play to hold a combo through; 8.9★, 0.6★ below your comfort level (9.5★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['consistency', 'reading', 'stamina'], expected ['consistency', 'reading', 'stamina']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['aim', 'speed'], expected ['aim', 'speed']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['consistency', 'reading', 'stamina']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for consistency, weakest is consistency",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "7.61-11.11",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "10% in 9.11-9.61",
+   "value": 0.1
+  },
+  {
+   "name": "maps: each has some consistency need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

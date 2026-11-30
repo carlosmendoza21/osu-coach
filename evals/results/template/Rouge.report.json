@@ -1,0 +1,218 @@
+{
+ "case": "Rouge",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 9455014,
+  "username": "Rouge",
+  "source": "template",
+  "summary": "Rouge's strongest skill is accuracy (100/100) and the weakest is stamina (63/100), from 50 plays.",
+  "strengths": [
+   {
+    "skill": "accuracy",
+    "score": 100.0,
+    "evidence": [
+     "Your average accuracy is 99.0% over 50 plays (best 100.00%).",
+     "The highest OD you've passed is 10.2."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "aim",
+    "score": 81.4,
+    "evidence": [
+     "Your 10 hardest-aim passes average 3.72 aim difficulty (the hardest: 3.92).",
+     "Those plays average 3.5 misses."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "stamina",
+    "score": 63.3,
+    "evidence": [
+     "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 482."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "reading",
+    "score": 64.0,
+    "evidence": [
+     "The highest AR you've passed is 10.0; your plays average AR 9.5.",
+     "1 of your 50 plays use Hidden."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "speed",
+    "score": 70.7,
+    "evidence": [
+     "Your 10 fastest passes average 2.77 speed difficulty, at 98.6% accuracy."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "stamina",
+    "text": "Play the practice maps below for their long streams, and try to hold your tapping to the end of each before worrying about accuracy."
+   },
+   {
+    "skill": "reading",
+    "text": "Then reading (64/100): play maps with a higher approach rate than you're used to, then try familiar ones with Hidden."
+   },
+   {
+    "skill": "speed",
+    "text": "Then speed (71/100): pick stream maps a little above your level and keep your tapping even through each stream."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 4746232,
+    "name": "VINXIS - Sidetracked Day [Distraction]",
+    "star_rating": 6.86,
+    "reason": "33% of its notes in streams of 16+ at 188 BPM; 6.9★, 0.5★ above your comfort level (6.4★)"
+   },
+   {
+    "beatmap_id": 4975644,
+    "name": "Demetori - Higan Kikou ~ View of The River Styx [Extra Stage]",
+    "star_rating": 6.66,
+    "reason": "32% of its notes in streams of 16+ at 182 BPM; 6.7★, 0.3★ above your comfort level (6.4★)"
+   },
+   {
+    "beatmap_id": 4946098,
+    "name": "Tomoya Ohtani, Jean Paul Makhlouf of Cash Cash - Reach For The Stars (Short Ver.) [buddon's Extra]",
+    "star_rating": 6.92,
+    "reason": "34% of its notes in streams of 16+ at 203 BPM; 6.9★, 0.6★ above your comfort level (6.4★)"
+   },
+   {
+    "beatmap_id": 803828,
+    "name": "Apocalyptica - Reign of Fear [VI]",
+    "star_rating": 6.65,
+    "reason": "33% of its notes in streams of 16+ at 182 BPM; 6.7★, 0.3★ above your comfort level (6.4★)"
+   },
+   {
+    "beatmap_id": 1754777,
+    "name": "VINXIS - Sidetracked Day [Infinity Inside]",
+    "star_rating": 6.67,
+    "reason": "37% of its notes in streams of 16+ at 188 BPM; 6.7★, 0.3★ above your comfort level (6.4★)"
+   },
+   {
+    "beatmap_id": 2126752,
+    "name": "Victorius - Twilight Skies [Born to Conquer the Universe]",
+    "star_rating": 6.57,
+    "reason": "34% of its notes in streams of 16+ at 180 BPM; 6.6★, 0.2★ above your comfort level (6.4★)"
+   },
+   {
+    "beatmap_id": 5883429,
+    "name": "SYU (from GALNERYUS) - REASON [COLLAB EXTRA]",
+    "star_rating": 6.75,
+    "reason": "39% of its notes in streams of 16+ at 184 BPM; 6.7★, 0.4★ above your comfort level (6.4★)"
+   },
+   {
+    "beatmap_id": 5134784,
+    "name": "Levaslater - NNRT [Extreme]",
+    "star_rating": 6.8,
+    "reason": "45% of its notes in streams of 16+ at 202 BPM; 6.8★, 0.4★ above your comfort level (6.4★)"
+   },
+   {
+    "beatmap_id": 3963421,
+    "name": "MIMI vs. Leah Kate - 10 Things I Hate About Ai no Sukima [Mommy's Radiance]",
+    "star_rating": 6.69,
+    "reason": "37% of its notes in streams of 16+ at 204 BPM; 6.7★, 0.3★ above your comfort level (6.4★)"
+   },
+   {
+    "beatmap_id": 5648740,
+    "name": "Yooh - snow storm -euphoria- [acquiescence]",
+    "star_rating": 7.04,
+    "reason": "48% of its notes in streams of 16+ at 180 BPM; 7.0★, 0.7★ above your comfort level (6.4★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['stamina', 'reading', 'speed'], expected ['stamina', 'reading', 'speed']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['accuracy', 'aim'], expected ['accuracy', 'aim']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['stamina', 'reading', 'speed']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for stamina, weakest is stamina",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "5.06-8.56",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "100% in 6.56-7.06",
+   "value": 1.0
+  },
+  {
+   "name": "maps: each has some stamina need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

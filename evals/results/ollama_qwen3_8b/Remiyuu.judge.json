@@ -1,0 +1,34 @@
+{
+ "case": "Remiyuu",
+ "writer": "ollama:qwen3:8b",
+ "judge": "ollama:bonsai-2:9b",
+ "seconds": 228.1,
+ "grades": [
+  {
+   "criterion": "numbers",
+   "score": 4,
+   "reason": "The AR of 10.7 in the Reading weakness contradicts the player's listed reading skill of 88.2; an average of 10.7 and highest 10.8 are inconsistent with an 88.2 skill score."
+  },
+  {
+   "criterion": "evidence",
+   "score": 5,
+   "reason": "Every explanation directly summarizes the provided evidence without contradiction or irrelevant detail."
+  },
+  {
+   "criterion": "plan",
+   "score": 4,
+   "reason": "All three steps target the specific weaknesses identified with concrete map types, though the link to Reading in step 2 is slightly tenuous as AR alone doesn't guarantee reading improvement without context."
+  },
+  {
+   "criterion": "maps",
+   "score": 5,
+   "reason": "All listed maps match their assigned skill (Combos/Aim) and correctly indicate difficulty relative to the player's comfort level."
+  },
+  {
+   "criterion": "specific",
+   "score": 5,
+   "reason": "The report exclusively uses Remiyuu's specific data points, including exact scores, play counts, and individual map details."
+  }
+ ],
+ "error": null
+}

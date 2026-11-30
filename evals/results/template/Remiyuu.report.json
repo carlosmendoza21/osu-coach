@@ -1,0 +1,219 @@
+{
+ "case": "Remiyuu",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 9896317,
+  "username": "Remiyuu",
+  "source": "template",
+  "summary": "Remiyuu's strongest skill is speed (100/100) and the weakest is consistency (80/100), from 56 plays.",
+  "strengths": [
+   {
+    "skill": "speed",
+    "score": 100.0,
+    "evidence": [
+     "Your 10 fastest passes average 5.52 speed difficulty, at 94.6% accuracy."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "aim",
+    "score": 97.4,
+    "evidence": [
+     "Your 10 hardest-aim passes average 5.06 aim difficulty (the hardest: 5.64).",
+     "Those plays average 12.1 misses."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "consistency",
+    "score": 80.5,
+    "evidence": [
+     "You hold 79% of a map's combo on average, with 4.1 misses per play.",
+     "28 of your 56 plays have no misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "reading",
+    "score": 88.2,
+    "evidence": [
+     "The highest AR you've passed is 10.7; your plays average AR 10.4.",
+     "7 of your 56 plays use Hidden."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "accuracy",
+    "score": 88.4,
+    "evidence": [
+     "Your average accuracy is 96.2% over 56 plays (best 99.25%).",
+     "The highest OD you've passed is 10.8."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "consistency",
+    "text": "Play the practice maps below aiming for full combos rather than score: finish every attempt instead of restarting at the first miss."
+   },
+   {
+    "skill": "reading",
+    "text": "Then reading (88/100): play maps with a higher approach rate than you're used to, then try familiar ones with Hidden."
+   },
+   {
+    "skill": "accuracy",
+    "text": "Then accuracy (88/100): replay maps at your level going for accuracy rather than score."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 4124721,
+    "name": "Zornheym - Trifecta of Horrors [Bound By Horrors Old And Gone]",
+    "star_rating": 9.0,
+    "reason": "5:15 of play to hold a combo through; 9.0★, 0.9★ below your comfort level (9.9★)"
+   },
+   {
+    "beatmap_id": 3970329,
+    "name": "Imperial Circus Dead Decadence - Jashin no Konrei, Gi wa Ai to Shiru. [Zetsubou no Hana]",
+    "star_rating": 9.08,
+    "reason": "4:53 of play to hold a combo through; 9.1★, 0.8★ below your comfort level (9.9★)"
+   },
+   {
+    "beatmap_id": 5653824,
+    "name": "Inferi - The Ophidian Form [Fleshcoil]",
+    "star_rating": 9.47,
+    "reason": "5:20 of play to hold a combo through; 9.5★, 0.4★ below your comfort level (9.9★)"
+   },
+   {
+    "beatmap_id": 3954641,
+    "name": "DragonForce - Astral Empire [Break of Dawn]",
+    "star_rating": 9.18,
+    "reason": "5:17 of play to hold a combo through; 9.2★, 0.7★ below your comfort level (9.9★)"
+   },
+   {
+    "beatmap_id": 4960628,
+    "name": "Ave Mujica - Symbol I : Fire (Cityyy Remix) [Immolate]",
+    "star_rating": 9.02,
+    "reason": "4:59 of play to hold a combo through; 9.0★, 0.9★ below your comfort level (9.9★)"
+   },
+   {
+    "beatmap_id": 5774158,
+    "name": "Demonic Resurrection - The Eye Of Eternity [Greater than Gods]",
+    "star_rating": 10.36,
+    "reason": "5:59 of play to hold a combo through; 10.4★, 0.5★ above your comfort level (9.9★)"
+   },
+   {
+    "beatmap_id": 5162842,
+    "name": "Ne Obliviscaris - As Icicles Fall [Pillars of Monolith and Ice, Laced with Lightning]",
+    "star_rating": 9.05,
+    "reason": "9:14 of play to hold a combo through; 9.1★, 0.8★ below your comfort level (9.9★)"
+   },
+   {
+    "beatmap_id": 3885119,
+    "name": "Lorna Shore - Pain Remains II: After All I've Done, I'll Disappear [In a Sea of Fire]",
+    "star_rating": 9.4,
+    "reason": "5:03 of play to hold a combo through; 9.4★, 0.5★ below your comfort level (9.9★)"
+   },
+   {
+    "beatmap_id": 5640431,
+    "name": "Xanthochroid - In Putris Stagnum [Mirage]",
+    "star_rating": 9.14,
+    "reason": "6:09 of play to hold a combo through; 9.1★, 0.8★ below your comfort level (9.9★)"
+   },
+   {
+    "beatmap_id": 4904540,
+    "name": "xi - FREEDOM DiVE [Arles]",
+    "star_rating": 9.68,
+    "reason": "3:50 of play to hold a combo through; 9.7★, 0.2★ below your comfort level (9.9★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['consistency', 'reading', 'accuracy'], expected ['consistency', 'reading', 'accuracy']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['speed', 'aim'], expected ['speed', 'aim']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['consistency', 'reading', 'accuracy']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for consistency, weakest is consistency",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "8.00-11.50",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "10% in 9.50-10.00",
+   "value": 0.1
+  },
+  {
+   "name": "maps: each has some consistency need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

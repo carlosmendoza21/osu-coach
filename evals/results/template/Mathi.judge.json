@@ -1,0 +1,34 @@
+{
+ "case": "Mathi",
+ "writer": "",
+ "judge": "ollama:bonsai-2:9b",
+ "seconds": 219.4,
+ "grades": [
+  {
+   "criterion": "numbers",
+   "score": 1,
+   "reason": "Misidentifies Consistency score as 84 instead of 83.6 and incorrectly links stamina (99.6) to a description of 'long streams' which doesn't quantify the actual stamina data provided."
+  },
+  {
+   "criterion": "evidence",
+   "score": 4,
+   "reason": "Most evidence is accurate, but the claim about reading uses Hidden count as proof for Reading skill which only shows difficulty, not skill."
+  },
+  {
+   "criterion": "plan",
+   "score": 3,
+   "reason": "The stamina step advises holding taps to end streams, which is generic and does not specifically address the player's high stamina stat or consistency issue."
+  },
+  {
+   "criterion": "maps",
+   "score": 5,
+   "reason": "All listed maps match the provided practice map list, and each is correctly identified as being below the comfort level except the one at exactly 9.5 stars."
+  },
+  {
+   "criterion": "specific",
+   "score": 5,
+   "reason": "Report explicitly references Mathi's exact scores (83.6/100), play count (51), and specific ARs (10.7, 10.3) tied to his performance."
+  }
+ ],
+ "error": null
+}

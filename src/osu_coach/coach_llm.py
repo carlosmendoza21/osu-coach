@@ -195,6 +195,8 @@ def writing_prompt(report: Report) -> str:
 # ---------- The number check ----------
 
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# osu!'s hit judgements: "300s", "100s", "50s" name kinds of hit, they aren't quantities.
+JUDGEMENT_NAME = re.compile(r"\b(?:300|100|50)s\b")
 
 
 def numbers_in(text: str) -> list[float]:
@@ -227,7 +229,8 @@ def unknown_numbers(written: Written, allowed: set[float]) -> list[float]:
         *(s.text for s in written.plan),
     ]
     unknown: list[float] = []
-    for token in (n for t in texts for n in NUMBER.findall(t.replace(",", ""))):
+    plain = (JUDGEMENT_NAME.sub("", t.replace(",", "")) for t in texts)
+    for token in (n for t in plain for n in NUMBER.findall(t)):
         if "." not in token and int(token) <= SMALL_NUMBERS:
             continue
         n = float(token)
@@ -296,6 +299,7 @@ async def llm_report(facts: CoachFacts, client: LLMClient, on_step: OnStep = no_
         {"role": "user", "content": f"Coach {facts.username}. Look up what you need first."},
     ]
     used: list[str] = []
+    words: str | None = None  # the model's answer while writing, kept if it's refused
     try:
         await on_step(STARTING)
         # Looking things up: the model calls tools until it has what it wants.
@@ -313,18 +317,29 @@ async def llm_report(facts: CoachFacts, client: LLMClient, on_step: OnStep = no_
         skills = [w.skill for w in template.weaknesses]
         messages.append({"role": "user", "content": writing_prompt(template)})
         reply = await client.chat(messages, schema=writing_schema(skills))
-        written = Written.model_validate_json(reply.text)
+        words = reply.text
+        written = Written.model_validate_json(words)
         report = merge(template, written, fact_numbers(template) | tool_numbers(facts))
     except LLMError as e:
         return fallback(template, client, used, f"the model couldn't be reached ({e})")
     except ValidationError:
-        return fallback(template, client, used, "the model's answer wasn't in the report's shape")
+        reason = "the model's answer wasn't in the report's shape"
+        return fallback(template, client, used, reason, words)
     except Rejected as e:
-        return fallback(template, client, used, str(e))
+        return fallback(template, client, used, str(e), words)
     return report.model_copy(update={"model": client.name, "tools_used": used})
 
 
-def fallback(template: Report, client: LLMClient, used: list[str], reason: str) -> Report:
+def fallback(
+    template: Report, client: LLMClient, used: list[str], reason: str, words: str | None = None
+) -> Report:
+    """The template report, saying which model was tried, why its words weren't used, and
+    the words themselves when it wrote some."""
     return template.model_copy(
-        update={"model": client.name, "tools_used": used, "fallback_reason": reason}
+        update={
+            "model": client.name,
+            "tools_used": used,
+            "fallback_reason": reason,
+            "rejected_words": words,
+        }
     )

@@ -1,0 +1,8 @@
+{
+ "case": "NINERIK",
+ "writer": "",
+ "judge": "ollama:bonsai-2:9b",
+ "seconds": 225.5,
+ "grades": null,
+ "error": "no grade for maps, specific"
+}

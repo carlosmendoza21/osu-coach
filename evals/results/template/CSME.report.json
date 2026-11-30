@@ -1,0 +1,218 @@
+{
+ "case": "CSME",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 5395243,
+  "username": "CSME",
+  "source": "template",
+  "summary": "CSME's strongest skill is consistency (97/100) and the weakest is stamina (47/100), from 50 plays.",
+  "strengths": [
+   {
+    "skill": "consistency",
+    "score": 96.7,
+    "evidence": [
+     "You hold 96% of a map's combo on average, with 0.2 misses per play.",
+     "45 of your 50 plays have no misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "accuracy",
+    "score": 82.8,
+    "evidence": [
+     "Your average accuracy is 97.3% over 50 plays (best 100.00%).",
+     "The highest OD you've passed is 10.0."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "stamina",
+    "score": 46.6,
+    "evidence": [
+     "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 271."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "speed",
+    "score": 51.6,
+    "evidence": [
+     "Your 10 fastest passes average 2.10 speed difficulty, at 96.9% accuracy."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "aim",
+    "score": 62.7,
+    "evidence": [
+     "Your 10 hardest-aim passes average 2.74 aim difficulty (the hardest: 2.91).",
+     "Those plays average 0.4 misses."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "stamina",
+    "text": "Play the practice maps below for their long streams, and try to hold your tapping to the end of each before worrying about accuracy."
+   },
+   {
+    "skill": "speed",
+    "text": "Then speed (52/100): pick stream maps a little above your level and keep your tapping even through each stream."
+   },
+   {
+    "skill": "aim",
+    "text": "Then aim (63/100): pick jump-heavy maps a little above your level and play them for clean hits on the wide jumps."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 56549,
+    "name": "100-200-400 - Fascination MAXX [28 KEY]",
+    "star_rating": 5.61,
+    "reason": "6% of its notes in streams of 16+ at 200 BPM; 5.6★, 0.9★ above your comfort level (4.7★)"
+   },
+   {
+    "beatmap_id": 148083,
+    "name": "Fear, and Loathing in Las Vegas - Chase the Light! (TV Size) [Insane!]",
+    "star_rating": 5.37,
+    "reason": "6% of its notes in streams of 16+ at 186 BPM; 5.4★, 0.6★ above your comfort level (4.7★)"
+   },
+   {
+    "beatmap_id": 5349820,
+    "name": "yaseta - Bluenation [Eden]",
+    "star_rating": 5.92,
+    "reason": "6% of its notes in streams of 16+ at 180 BPM; 5.9★, 1.2★ above your comfort level (4.7★)"
+   },
+   {
+    "beatmap_id": 1632673,
+    "name": "VINXIS - Sidetracked Day (Short Ver.) [A r M i N's Extra]",
+    "star_rating": 5.89,
+    "reason": "9% of its notes in streams of 16+ at 188 BPM; 5.9★, 1.2★ above your comfort level (4.7★)"
+   },
+   {
+    "beatmap_id": 3021515,
+    "name": "Orla Gartland - Lonely People (Raise Spirit Remix) [Slips' Extra]",
+    "star_rating": 5.86,
+    "reason": "11% of its notes in streams of 16+ at 174 BPM; 5.9★, 1.1★ above your comfort level (4.7★)"
+   },
+   {
+    "beatmap_id": 2706393,
+    "name": "Ice Nine Kills - Merry Axe-Mas [TheMefisto's Extra]",
+    "star_rating": 5.8,
+    "reason": "12% of its notes in streams of 16+ at 175 BPM; 5.8★, 1.1★ above your comfort level (4.7★)"
+   },
+   {
+    "beatmap_id": 5045143,
+    "name": "Halozy feat. Nanahira - Monosugoi Ikioi de Keine ga Monosugoi Uta [AYAYA]",
+    "star_rating": 5.92,
+    "reason": "14% of its notes in streams of 16+ at 180 BPM; 5.9★, 1.2★ above your comfort level (4.7★)"
+   },
+   {
+    "beatmap_id": 3131969,
+    "name": "SHIKI - Pure Ruby [Another]",
+    "star_rating": 5.92,
+    "reason": "22% of its notes in streams of 16+ at 178 BPM; 5.9★, 1.2★ above your comfort level (4.7★)"
+   },
+   {
+    "beatmap_id": 4459494,
+    "name": "Mutsuhiko Izumi - Blue Goose [Extra]",
+    "star_rating": 5.91,
+    "reason": "23% of its notes in streams of 16+ at 200 BPM; 5.9★, 1.2★ above your comfort level (4.7★)"
+   },
+   {
+    "beatmap_id": 4956711,
+    "name": "Vulpecula - Crystallite Dream [shoyeu's Expert]",
+    "star_rating": 5.81,
+    "reason": "18% of its notes in streams of 16+ at 187 BPM; 5.8★, 1.1★ above your comfort level (4.7★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['stamina', 'speed', 'aim'], expected ['stamina', 'speed', 'aim']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['consistency', 'accuracy'], expected ['consistency', 'accuracy']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['stamina', 'speed', 'aim']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for stamina, weakest is stamina",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "3.43-6.93",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "10% in 4.93-5.43",
+   "value": 0.1
+  },
+  {
+   "name": "maps: each has some stamina need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

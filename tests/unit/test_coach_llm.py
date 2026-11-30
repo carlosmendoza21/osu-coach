@@ -203,6 +203,11 @@ def test_the_check_uses_the_tools_numbers_too() -> None:
         ("Push your stamina to 70.", [70.0]),  # a whole number over 10 must be a fact
         ("Try 11 maps.", [11.0]),  # edge: just over the small-count limit
         ("Try 10 maps.", []),  # edge: at it
+        ("Turn your 100s into 300s.", []),  # osu!'s judgement names, not numbers
+        ("Fewer 50s, more 300s.", []),
+        ("Hit 300 notes, then 400.", [400.0]),  # edge: a bare number is still checked
+        ("A 1300s run.", [1300.0]),  # edge: only the whole word is a judgement name
+        ("Your 150s are fine.", [150.0]),  # edge: 150 isn't a judgement name
     ],
 )
 def test_unknown_numbers(sentence: str, unknown: list[float]) -> None:
@@ -392,8 +397,13 @@ async def test_falls_back_to_the_template(
     assert report.source == "template"
     assert report.fallback_reason == reason
     assert report.model == "fake:model"  # who was tried
+    # The model's words are kept when it wrote some (to see why they were refused).
+    last = answers[-1]
+    wrote = isinstance(last, Reply)
+    assert report.rejected_words == (last.text if isinstance(last, Reply) else None)
+    assert wrote == (report.rejected_words is not None)
     # Otherwise the template report exactly.
-    about_the_model = {"model", "fallback_reason", "tools_used"}
+    about_the_model = {"model", "fallback_reason", "tools_used", "rejected_words"}
     assert report.model_dump(exclude=about_the_model) == template.model_dump(
         exclude=about_the_model
     )

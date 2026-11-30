@@ -1,0 +1,219 @@
+{
+ "case": "NINERIK",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 10549880,
+  "username": "NINERIK",
+  "source": "template",
+  "summary": "NINERIK's strongest skill is aim (100/100) and the weakest is consistency (79/100), from 53 plays.",
+  "strengths": [
+   {
+    "skill": "aim",
+    "score": 100.0,
+    "evidence": [
+     "Your 10 hardest-aim passes average 5.27 aim difficulty (the hardest: 5.61).",
+     "Those plays average 3.4 misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "speed",
+    "score": 100.0,
+    "evidence": [
+     "Your 10 fastest passes average 5.77 speed difficulty, at 97.6% accuracy."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "consistency",
+    "score": 78.8,
+    "evidence": [
+     "You hold 78% of a map's combo on average, with 1.6 misses per play.",
+     "30 of your 53 plays have no misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "reading",
+    "score": 99.6,
+    "evidence": [
+     "The highest AR you've passed is 11.0; your plays average AR 10.6.",
+     "51 of your 53 plays use Hidden."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "accuracy",
+    "score": 99.8,
+    "evidence": [
+     "Your average accuracy is 98.1% over 53 plays (best 99.45%).",
+     "The highest OD you've passed is 11.1."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "consistency",
+    "text": "Play the practice maps below aiming for full combos rather than score: finish every attempt instead of restarting at the first miss."
+   },
+   {
+    "skill": "reading",
+    "text": "Then reading (100/100): play maps with a higher approach rate than you're used to, then try familiar ones with Hidden."
+   },
+   {
+    "skill": "accuracy",
+    "text": "Then accuracy (100/100): replay maps at your level going for accuracy rather than score."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 5653824,
+    "name": "Inferi - The Ophidian Form [Fleshcoil]",
+    "star_rating": 9.47,
+    "reason": "5:20 of play to hold a combo through; 9.5★, 1.5★ below your comfort level (10.9★)"
+   },
+   {
+    "beatmap_id": 3885119,
+    "name": "Lorna Shore - Pain Remains II: After All I've Done, I'll Disappear [In a Sea of Fire]",
+    "star_rating": 9.4,
+    "reason": "5:03 of play to hold a combo through; 9.4★, 1.5★ below your comfort level (10.9★)"
+   },
+   {
+    "beatmap_id": 4904540,
+    "name": "xi - FREEDOM DiVE [Arles]",
+    "star_rating": 9.68,
+    "reason": "3:50 of play to hold a combo through; 9.7★, 1.3★ below your comfort level (10.9★)"
+   },
+   {
+    "beatmap_id": 3954641,
+    "name": "DragonForce - Astral Empire [Break of Dawn]",
+    "star_rating": 9.18,
+    "reason": "5:17 of play to hold a combo through; 9.2★, 1.8★ below your comfort level (10.9★)"
+   },
+   {
+    "beatmap_id": 5640431,
+    "name": "Xanthochroid - In Putris Stagnum [Mirage]",
+    "star_rating": 9.14,
+    "reason": "6:09 of play to hold a combo through; 9.1★, 1.8★ below your comfort level (10.9★)"
+   },
+   {
+    "beatmap_id": 2496720,
+    "name": "Fleshgod Apocalypse - The Violation [Skull Fracturing Nightmare]",
+    "star_rating": 9.79,
+    "reason": "5:03 of play to hold a combo through; 9.8★, 1.1★ below your comfort level (10.9★)"
+   },
+   {
+    "beatmap_id": 4862041,
+    "name": "UNDEAD CORPORATION - MEGALOMANIA [YUMERIOS' ULTRA]",
+    "star_rating": 9.17,
+    "reason": "4:25 of play to hold a combo through; 9.2★, 1.8★ below your comfort level (10.9★)"
+   },
+   {
+    "beatmap_id": 5774158,
+    "name": "Demonic Resurrection - The Eye Of Eternity [Greater than Gods]",
+    "star_rating": 10.36,
+    "reason": "5:59 of play to hold a combo through; 10.4★, 0.6★ below your comfort level (10.9★)"
+   },
+   {
+    "beatmap_id": 3645570,
+    "name": "UNDEAD CORPORATION - The Empress [Bloodhunt]",
+    "star_rating": 9.83,
+    "reason": "4:05 of play to hold a combo through; 9.8★, 1.1★ below your comfort level (10.9★)"
+   },
+   {
+    "beatmap_id": 5556876,
+    "name": "Demon King - And He Shut His Eyes in Anguish [O'Evil King Ekthelion]",
+    "star_rating": 9.98,
+    "reason": "4:53 of play to hold a combo through; 10.0★, 1.0★ below your comfort level (10.9★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['consistency', 'reading', 'accuracy'], expected ['consistency', 'reading', 'accuracy']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['aim', 'speed'], expected ['aim', 'speed']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['consistency', 'reading', 'accuracy']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for consistency, weakest is consistency",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "8.13-11.63",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "40% in 9.63-10.13",
+   "value": 0.4
+  },
+  {
+   "name": "maps: each has some consistency need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

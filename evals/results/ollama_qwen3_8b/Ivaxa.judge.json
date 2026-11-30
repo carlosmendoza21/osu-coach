@@ -1,0 +1,34 @@
+{
+ "case": "Ivaxa",
+ "writer": "ollama:qwen3:8b",
+ "judge": "ollama:bonsai-2:9b",
+ "seconds": 222.9,
+ "grades": [
+  {
+   "criterion": "numbers",
+   "score": 1,
+   "reason": "The report claims the player holds 67% of a map's combo on average while listing '3.4 misses per play' without clarifying this applies to that specific percentage, creating a contradiction regarding accuracy/consistency units."
+  },
+  {
+   "criterion": "evidence",
+   "score": 5,
+   "reason": "All explanations directly reflect the provided statistics for each weakness without adding contradictory or unsupported claims."
+  },
+  {
+   "criterion": "plan",
+   "score": 1,
+   "reason": "Steps are generic and repeat the same evidence rather than offering concrete, varied training methods to address the specific consistency issue."
+  },
+  {
+   "criterion": "maps",
+   "score": 5,
+   "reason": "Every listed map is correctly identified as having a combo duration below the player's comfort level (12.2 stars)."
+  },
+  {
+   "criterion": "specific",
+   "score": 5,
+   "reason": "The report explicitly references Ivaxa's exact skill scores, 52 total plays, and specific game titles associated with this player."
+  }
+ ],
+ "error": null
+}

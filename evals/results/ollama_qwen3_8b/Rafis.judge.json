@@ -1,0 +1,34 @@
+{
+ "case": "Rafis",
+ "writer": "ollama:qwen3:8b",
+ "judge": "ollama:bonsai-2:9b",
+ "seconds": 214.2,
+ "grades": [
+  {
+   "criterion": "numbers",
+   "score": 5,
+   "reason": "All numerical claims are correctly attributed to the corresponding skills."
+  },
+  {
+   "criterion": "evidence",
+   "score": 1,
+   "reason": "Explanations for all weaknesses contradict or directly ignore the provided evidence text."
+  },
+  {
+   "criterion": "plan",
+   "score": 2,
+   "reason": "The plan steps are generic advice rather than concrete methods to train specific weaknesses."
+  },
+  {
+   "criterion": "maps",
+   "score": 5,
+   "reason": "Maps are explicitly presented in the correct order as those selected for practice."
+  },
+  {
+   "criterion": "specific",
+   "score": 5,
+   "reason": "The report is clearly tailored to Rafis's specific stats, play counts, and selected maps."
+  }
+ ],
+ "error": null
+}

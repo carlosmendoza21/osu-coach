@@ -1,0 +1,32 @@
+{
+ "case": "CSME",
+ "writer": "ollama:qwen3:8b",
+ "grades": [
+  {
+   "criterion": "numbers",
+   "score": 5,
+   "reason": ""
+  },
+  {
+   "criterion": "evidence",
+   "score": 5,
+   "reason": ""
+  },
+  {
+   "criterion": "plan",
+   "score": 5,
+   "reason": ""
+  },
+  {
+   "criterion": "maps",
+   "score": 5,
+   "reason": ""
+  },
+  {
+   "criterion": "specific",
+   "score": 5,
+   "reason": ""
+  }
+ ],
+ "note": ""
+}

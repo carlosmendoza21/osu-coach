@@ -1,0 +1,32 @@
+{
+ "case": "-Rogue-",
+ "writer": "ollama:qwen3:8b",
+ "grades": [
+  {
+   "criterion": "numbers",
+   "score": 4,
+   "reason": ""
+  },
+  {
+   "criterion": "evidence",
+   "score": 2,
+   "reason": ""
+  },
+  {
+   "criterion": "plan",
+   "score": 3,
+   "reason": ""
+  },
+  {
+   "criterion": "maps",
+   "score": 3,
+   "reason": ""
+  },
+  {
+   "criterion": "specific",
+   "score": 4,
+   "reason": ""
+  }
+ ],
+ "note": ""
+}

@@ -1,0 +1,218 @@
+{
+ "case": "peppy",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 2,
+  "username": "peppy",
+  "source": "template",
+  "summary": "peppy's strongest skill is consistency (80/100) and the weakest is reading (7/100), from 51 plays.",
+  "strengths": [
+   {
+    "skill": "consistency",
+    "score": 80.4,
+    "evidence": [
+     "You hold 81% of a map's combo on average, with 1.5 misses per play.",
+     "30 of your 51 plays have no misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "accuracy",
+    "score": 68.0,
+    "evidence": [
+     "Your average accuracy is 95.4% over 51 plays (best 100.00%).",
+     "The highest OD you've passed is 8.0."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "reading",
+    "score": 7.4,
+    "evidence": [
+     "The highest AR you've passed is 9.0; your plays average AR 6.6.",
+     "0 of your 51 plays use Hidden."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "speed",
+    "score": 32.8,
+    "evidence": [
+     "Your 10 fastest passes average 1.83 speed difficulty, at 89.9% accuracy."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "stamina",
+    "score": 38.2,
+    "evidence": [
+     "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 223."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "reading",
+    "text": "Play the practice maps below for their high approach rates, and once they feel comfortable, try them with Hidden."
+   },
+   {
+    "skill": "speed",
+    "text": "Then speed (33/100): pick stream maps a little above your level and keep your tapping even through each stream."
+   },
+   {
+    "skill": "stamina",
+    "text": "Then stamina (38/100): pick maps with long streams and hold your tapping to the end of each one."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 1017602,
+    "name": "NOMA - Brain Power [Exote's EXHAUST]",
+    "star_rating": 4.38,
+    "reason": "AR 9; 4.4★, 0.7★ above your comfort level (3.7★)"
+   },
+   {
+    "beatmap_id": 1119026,
+    "name": "Brad Breeck - Gravity Falls Theme Song [Mystery]",
+    "star_rating": 4.24,
+    "reason": "AR 8.8; 4.2★, 0.5★ above your comfort level (3.7★)"
+   },
+   {
+    "beatmap_id": 389698,
+    "name": "Nekomata Master feat. Shimotsuki Haruka - Element of SPADA [Another]",
+    "star_rating": 4.33,
+    "reason": "AR 9; 4.3★, 0.6★ above your comfort level (3.7★)"
+   },
+   {
+    "beatmap_id": 2090846,
+    "name": "Mrs. GREEN APPLE - Inferno (TV Size) [Insane]",
+    "star_rating": 4.09,
+    "reason": "AR 8.8; 4.1★, 0.4★ above your comfort level (3.7★)"
+   },
+   {
+    "beatmap_id": 1894591,
+    "name": "Koda Kumi - Guess Who Is Back (TV Size) [Senna's Light Insane]",
+    "star_rating": 4.39,
+    "reason": "AR 9; 4.4★, 0.7★ above your comfort level (3.7★)"
+   },
+   {
+    "beatmap_id": 2395929,
+    "name": "Suzuki Masayuki - DADDY ! DADDY ! DO ! feat. Suzuki Airi (TV Size) [Insane?]",
+    "star_rating": 4.0,
+    "reason": "AR 9; 4.0★, 0.3★ above your comfort level (3.7★)"
+   },
+   {
+    "beatmap_id": 1675834,
+    "name": "Will Stetson - Despacito ft. R3 Music Box [Insane]",
+    "star_rating": 4.23,
+    "reason": "AR 9; 4.2★, 0.5★ above your comfort level (3.7★)"
+   },
+   {
+    "beatmap_id": 834587,
+    "name": "Primary - Sweets Weekend [Insane]",
+    "star_rating": 4.3,
+    "reason": "AR 8.7; 4.3★, 0.6★ above your comfort level (3.7★)"
+   },
+   {
+    "beatmap_id": 961692,
+    "name": "HO-KAGO TEA TIME - Kira Kira Days [pkhg's Insane!!]",
+    "star_rating": 4.08,
+    "reason": "AR 9; 4.1★, 0.4★ above your comfort level (3.7★)"
+   },
+   {
+    "beatmap_id": 1846226,
+    "name": "dj TAKA - quaver [Kencho's Insane]",
+    "star_rating": 4.23,
+    "reason": "AR 8.7; 4.2★, 0.5★ above your comfort level (3.7★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['reading', 'speed', 'stamina'], expected ['reading', 'speed', 'stamina']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['consistency', 'accuracy'], expected ['consistency', 'accuracy']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['reading', 'speed', 'stamina']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for reading, weakest is reading",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "2.40-5.90",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "100% in 3.90-4.40",
+   "value": 1.0
+  },
+  {
+   "name": "maps: each has some reading need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

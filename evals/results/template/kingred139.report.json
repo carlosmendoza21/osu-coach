@@ -1,0 +1,218 @@
+{
+ "case": "kingred139",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 3147419,
+  "username": "kingred139",
+  "source": "template",
+  "summary": "kingred139's strongest skill is consistency (88/100) and the weakest is stamina (38/100), from 51 plays.",
+  "strengths": [
+   {
+    "skill": "consistency",
+    "score": 88.2,
+    "evidence": [
+     "You hold 88% of a map's combo on average, with 0.5 misses per play.",
+     "40 of your 51 plays have no misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "accuracy",
+    "score": 72.0,
+    "evidence": [
+     "Your average accuracy is 95.1% over 51 plays (best 100.00%).",
+     "The highest OD you've passed is 10.0."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "stamina",
+    "score": 38.3,
+    "evidence": [
+     "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 255."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "speed",
+    "score": 45.5,
+    "evidence": [
+     "Your 10 fastest passes average 2.08 speed difficulty, at 93.7% accuracy."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "aim",
+    "score": 64.4,
+    "evidence": [
+     "Your 10 hardest-aim passes average 2.91 aim difficulty (the hardest: 3.25).",
+     "Those plays average 1.7 misses."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "stamina",
+    "text": "Play the practice maps below for their long streams, and try to hold your tapping to the end of each before worrying about accuracy."
+   },
+   {
+    "skill": "speed",
+    "text": "Then speed (46/100): pick stream maps a little above your level and keep your tapping even through each stream."
+   },
+   {
+    "skill": "aim",
+    "text": "Then aim (64/100): pick jump-heavy maps a little above your level and play them for clean hits on the wide jumps."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 203861,
+    "name": "Utsu-P - Psychokinesis [Psycho Miku]",
+    "star_rating": 6.0,
+    "reason": "14% of its notes in streams of 16+ at 200 BPM; 6.0★, 1.2★ above your comfort level (4.8★)"
+   },
+   {
+    "beatmap_id": 5045143,
+    "name": "Halozy feat. Nanahira - Monosugoi Ikioi de Keine ga Monosugoi Uta [AYAYA]",
+    "star_rating": 5.92,
+    "reason": "14% of its notes in streams of 16+ at 180 BPM; 5.9★, 1.1★ above your comfort level (4.8★)"
+   },
+   {
+    "beatmap_id": 3131969,
+    "name": "SHIKI - Pure Ruby [Another]",
+    "star_rating": 5.92,
+    "reason": "22% of its notes in streams of 16+ at 178 BPM; 5.9★, 1.1★ above your comfort level (4.8★)"
+   },
+   {
+    "beatmap_id": 4859467,
+    "name": "Fellowship - Hold Up Your Hearts (Again) [Uri's Extra (feat. Maki)]",
+    "star_rating": 5.95,
+    "reason": "19% of its notes in streams of 16+ at 174 BPM; 5.9★, 1.1★ above your comfort level (4.8★)"
+   },
+   {
+    "beatmap_id": 4459494,
+    "name": "Mutsuhiko Izumi - Blue Goose [Extra]",
+    "star_rating": 5.91,
+    "reason": "23% of its notes in streams of 16+ at 200 BPM; 5.9★, 1.1★ above your comfort level (4.8★)"
+   },
+   {
+    "beatmap_id": 4956711,
+    "name": "Vulpecula - Crystallite Dream [shoyeu's Expert]",
+    "star_rating": 5.81,
+    "reason": "18% of its notes in streams of 16+ at 187 BPM; 5.8★, 1.0★ above your comfort level (4.8★)"
+   },
+   {
+    "beatmap_id": 3665005,
+    "name": "Fellowship - Glory Days [Maki's Extra]",
+    "star_rating": 5.97,
+    "reason": "18% of its notes in streams of 16+ at 178 BPM; 6.0★, 1.1★ above your comfort level (4.8★)"
+   },
+   {
+    "beatmap_id": 771858,
+    "name": "Amane - TWEEKER [Lunatic]",
+    "star_rating": 5.77,
+    "reason": "14% of its notes in streams of 16+ at 165 BPM; 5.8★, 0.9★ above your comfort level (4.8★)"
+   },
+   {
+    "beatmap_id": 4276420,
+    "name": "Mori Calliope - end of a life (Holo Bass Remix) [My Friends Never Die]",
+    "star_rating": 5.92,
+    "reason": "26% of its notes in streams of 16+ at 174 BPM; 5.9★, 1.1★ above your comfort level (4.8★)"
+   },
+   {
+    "beatmap_id": 5691804,
+    "name": "yax03 - stresstest [towerofheaven's extra]",
+    "star_rating": 5.85,
+    "reason": "23% of its notes in streams of 16+ at 180 BPM; 5.8★, 1.0★ above your comfort level (4.8★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['stamina', 'speed', 'aim'], expected ['stamina', 'speed', 'aim']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['consistency', 'accuracy'], expected ['consistency', 'accuracy']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['stamina', 'speed', 'aim']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for stamina, weakest is stamina",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "3.53-7.03",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "0% in 5.03-5.53",
+   "value": 0.0
+  },
+  {
+   "name": "maps: each has some stamina need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

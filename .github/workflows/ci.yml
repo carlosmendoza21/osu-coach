@@ -55,6 +55,12 @@ jobs:
           uv run alembic upgrade head
           uv run alembic check
           uv run alembic downgrade base
+      - name: Evals (no model needed)
+        # The checks on fresh template reports for every case, then the saved model
+        # reports re-checked: a check, case or saved result that changed fails the run.
+        run: |
+          uv run python -m osu_coach.evals check
+          uv run python -m osu_coach.evals recheck
 
   compose:
     name: docker compose up

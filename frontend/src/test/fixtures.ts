@@ -240,6 +240,7 @@ export function coachReport(changes: Partial<CoachReport> = {}): CoachReport {
     model: 'ollama:qwen3:8b',
     tools_used: ['get_skill_profile'],
     fallback_reason: null,
+    rejected_words: null,
     ...changes,
   }
 }

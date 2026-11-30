@@ -75,6 +75,8 @@ class Report(BaseModel):
     tools_used: list[str] = []  # the tools the model called, in order
     # Why a model's report wasn't used (a template report sent instead), if one was tried.
     fallback_reason: str | None = None
+    # The model's words when they were refused, as it wrote them: to see why (evals).
+    rejected_words: str | None = None
 
 
 # ---------- Facts ----------

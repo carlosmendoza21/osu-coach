@@ -1,0 +1,34 @@
+{
+ "case": "Akolibed",
+ "writer": "ollama:qwen3:8b",
+ "judge": "ollama:bonsai-2:9b",
+ "seconds": 217.5,
+ "grades": [
+  {
+   "criterion": "numbers",
+   "score": 5,
+   "reason": "All statistics (aim, speed, accuracy, etc.) and derived metrics (combo %, ODs) are correctly referenced and described."
+  },
+  {
+   "criterion": "evidence",
+   "score": 5,
+   "reason": "Each explanation directly summarizes the provided evidence without contradiction or irrelevant addition."
+  },
+  {
+   "criterion": "plan",
+   "score": 4,
+   "reason": "The plans are mostly aligned, though step 2 ('high OD') doesn't precisely target low Consistency (missing notes), and step 3 (Hidden) contradicts the Reading evidence which already implies strong Hidden skill."
+  },
+  {
+   "criterion": "maps",
+   "score": 5,
+   "reason": "Every listed map is explicitly identified as having a combo requirement suitable for improving the stated weaknesses while staying below comfort level."
+  },
+  {
+   "criterion": "specific",
+   "score": 5,
+   "reason": "The report incorporates unique player names, specific skill scores, exact play counts per map, and individual AR/OD statistics."
+  }
+ ],
+ "error": null
+}

@@ -9,10 +9,12 @@
                                   grade saved reports with a judge model, and save that
   python -m osu_coach.evals grade --writer ollama:qwen3:8b --limit 5
                                   grade saved reports by hand (it asks for each score)
+  python -m osu_coach.evals recheck   run the checks again on every saved report (CI)
+  python -m osu_coach.evals summarize write evals/REPORT.md from the saved results
 
 `export` reads the database; the rest read only the saved cases (evals/cases/) and
 results (evals/results/, evals/hand_grades/). `check` and `report` exit with 1 if any
-check fails, so they can gate CI.
+check fails, and `recheck` if a saved result no longer matches, so they can gate CI.
 """
 
 import argparse
@@ -50,6 +52,7 @@ from osu_coach.evals.results import (
     report_path,
     write_json,
 )
+from osu_coach.evals.summary import REPORT_PATH, build_report, recheck, writers
 from osu_coach.llm import LLMClient, client_from_setting
 from osu_coach.models import SkillProfile
 
@@ -270,6 +273,33 @@ def grade_by_hand(
     return 0
 
 
+def recheck_saved(directory: Path, results: Path) -> int:
+    """Run the checks again on every saved report: 1 if any result has changed."""
+    cases = {c.name: c for c in read_cases(directory)}
+    slugs = writers(results)
+    if not slugs:
+        print(f"no saved reports in {results}")
+        return 1
+    differences = []
+    for w in slugs:
+        saved = read_reports(w, results)
+        differences += recheck(saved, cases, w)
+        print(f"{w}: {len(saved)} saved reports re-checked")
+    for d in differences:
+        print(f"  {d.writer} / {d.case}: {d.detail}")
+    print("all the same as saved" if not differences else f"{len(differences)} changed")
+    return 1 if differences else 0
+
+
+def summarize(directory: Path, results: Path, hand_root: Path, out: Path) -> int:
+    """Write the eval report from the saved results."""
+    text = build_report(results, hand_root, read_cases(directory))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {out}")
+    return 0
+
+
 def utf8_output() -> None:
     """Print as UTF-8, replacing what can't be shown: reports have "★", and Windows sends
     piped output through a codepage that has no such character (printing it would crash)."""
@@ -297,7 +327,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     grd = sub.add_parser("grade", help="grade saved reports by hand")
     for p in (jdg, grd):
         p.add_argument("--writer", default="", help="whose saved reports; empty: templates")
-    for p in (rpt, jdg, grd):
+    rck = sub.add_parser("recheck", help="run the checks again on every saved report")
+    smz = sub.add_parser("summarize", help="write evals/REPORT.md from the saved results")
+    smz.add_argument("--out", type=Path, default=REPORT_PATH)
+    for p in (rpt, jdg, grd, rck, smz):
         p.add_argument("--cases", type=Path, default=CASES_DIR)
         p.add_argument("--results", type=Path, default=RESULTS_DIR)
         p.add_argument("--hand-grades", type=Path, default=HAND_GRADES_DIR)
@@ -306,6 +339,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "grade":
         return grade_by_hand(args.writer, args.cases, args.results, args.hand_grades, args.limit)
+    if args.command == "recheck":
+        return recheck_saved(args.cases, args.results)
+    if args.command == "summarize":
+        return summarize(args.cases, args.results, args.hand_grades, args.out)
     run: Coroutine[Any, Any, int]
     if args.command == "export":
         if not args.osu_ids and not args.all:

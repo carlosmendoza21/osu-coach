@@ -1,0 +1,220 @@
+{
+ "case": "Rafis",
+ "writer": "ollama:qwen3:8b",
+ "seconds": 106.0,
+ "report": {
+  "player_id": 2558286,
+  "username": "Rafis",
+  "source": "llm",
+  "summary": "You're excelling in speed and accuracy, with perfect scores in both categories. Your strong foundation sets you up for advanced play, but there's room to grow in consistency.",
+  "strengths": [
+   {
+    "skill": "speed",
+    "score": 100.0,
+    "evidence": [
+     "Your 10 fastest passes average 4.92 speed difficulty, at 97.6% accuracy."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "accuracy",
+    "score": 100.0,
+    "evidence": [
+     "Your average accuracy is 98.7% over 50 plays (best 99.68%).",
+     "The highest OD you've passed is 10.7."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "consistency",
+    "score": 86.5,
+    "evidence": [
+     "You hold 87% of a map's combo on average, with 1.0 misses per play.",
+     "34 of your 50 plays have no misses."
+    ],
+    "explanation": "You hold 87% of a map's combo on average, with 1.0 misses per play. 34 of your 50 plays have no misses."
+   },
+   {
+    "skill": "stamina",
+    "score": 92.6,
+    "evidence": [
+     "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 1318."
+    ],
+    "explanation": "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 1318."
+   },
+   {
+    "skill": "reading",
+    "score": 94.6,
+    "evidence": [
+     "The highest AR you've passed is 10.7; your plays average AR 10.4.",
+     "46 of your 50 plays use Hidden."
+    ],
+    "explanation": "The highest AR you've passed is 10.7; your plays average AR 10.4. 46 of your 50 plays use Hidden."
+   }
+  ],
+  "plan": [
+   {
+    "skill": "consistency",
+    "text": "Practice maps with high combo requirements to improve your ability to maintain accuracy over longer plays."
+   },
+   {
+    "skill": "stamina",
+    "text": "Focus on maps with high note density to build stamina and reduce misses in extended plays."
+   },
+   {
+    "skill": "reading",
+    "text": "Work on maps with higher AR to challenge your reading skills and improve your ability to handle complex patterns."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 3954641,
+    "name": "DragonForce - Astral Empire [Break of Dawn]",
+    "star_rating": 9.18,
+    "reason": "5:17 of play to hold a combo through; 9.2★, 0.4★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 3623106,
+    "name": "Gram vs. Kobaryo - Yggdrasil [Relentlessness]",
+    "star_rating": 9.06,
+    "reason": "6:12 of play to hold a combo through; 9.1★, 0.5★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 2049467,
+    "name": "Renard - Because Maybe! pt. 3 [Marathon]",
+    "star_rating": 8.89,
+    "reason": "14:58 of play to hold a combo through; 8.9★, 0.6★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 4124721,
+    "name": "Zornheym - Trifecta of Horrors [Bound By Horrors Old And Gone]",
+    "star_rating": 9.0,
+    "reason": "5:15 of play to hold a combo through; 9.0★, 0.5★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 5653824,
+    "name": "Inferi - The Ophidian Form [Fleshcoil]",
+    "star_rating": 9.47,
+    "reason": "5:20 of play to hold a combo through; 9.5★, 0.1★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 3513235,
+    "name": "ryu5150 - My spirit lives on [Vermasium vs. Agent5d: The Fight For Freedom]",
+    "star_rating": 8.72,
+    "reason": "6:29 of play to hold a combo through; 8.7★, 0.8★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 5688541,
+    "name": "ShadowStrike - A Dream Of Stars [Destiny]",
+    "star_rating": 8.66,
+    "reason": "6:24 of play to hold a combo through; 8.7★, 0.9★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 1874165,
+    "name": "Unlucky Morpheus - Angreifer [Scharfrichter]",
+    "star_rating": 8.92,
+    "reason": "6:18 of play to hold a combo through; 8.9★, 0.6★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 1031991,
+    "name": "Imperial Circus Dead Decadence - Yomi yori Kikoyu, Koukoku no Tou to Honoo no Shoujo. [Kyouaku]",
+    "star_rating": 8.92,
+    "reason": "7:53 of play to hold a combo through; 8.9★, 0.6★ below your comfort level (9.5★)"
+   },
+   {
+    "beatmap_id": 5500241,
+    "name": "Imperial Age - Gnosis [Search for Enlightenment]",
+    "star_rating": 8.66,
+    "reason": "5:57 of play to hold a combo through; 8.7★, 0.9★ below your comfort level (9.5★)"
+   }
+  ],
+  "model": "ollama:qwen3:8b",
+  "tools_used": [
+   "get_skill_profile"
+  ],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['consistency', 'stamina', 'reading'], expected ['consistency', 'stamina', 'reading']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['speed', 'accuracy'], expected ['speed', 'accuracy']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['consistency', 'stamina', 'reading']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for consistency, weakest is consistency",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "7.63-11.13",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "20% in 9.13-9.63",
+   "value": 0.2
+  },
+  {
+   "name": "maps: each has some consistency need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

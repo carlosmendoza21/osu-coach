@@ -1,0 +1,218 @@
+{
+ "case": "bored_yes",
+ "writer": "",
+ "seconds": 0.0,
+ "report": {
+  "player_id": 21207816,
+  "username": "bored yes",
+  "source": "template",
+  "summary": "bored yes's strongest skill is aim (100/100) and the weakest is stamina (65/100), from 50 plays.",
+  "strengths": [
+   {
+    "skill": "aim",
+    "score": 100.0,
+    "evidence": [
+     "Your 10 hardest-aim passes average 6.62 aim difficulty (the hardest: 7.04).",
+     "Those plays average 3.6 misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "reading",
+    "score": 100.0,
+    "evidence": [
+     "The highest AR you've passed is 11.0; your plays average AR 10.9.",
+     "49 of your 50 plays use Hidden."
+    ],
+    "explanation": null
+   }
+  ],
+  "weaknesses": [
+   {
+    "skill": "stamina",
+    "score": 64.9,
+    "evidence": [
+     "The most hard-to-tap notes you've cleared in one play (3 misses or fewer) is 430."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "consistency",
+    "score": 72.7,
+    "evidence": [
+     "You hold 75% of a map's combo on average, with 1.6 misses per play.",
+     "19 of your 50 plays have no misses."
+    ],
+    "explanation": null
+   },
+   {
+    "skill": "speed",
+    "score": 79.4,
+    "evidence": [
+     "Your 10 fastest passes average 3.24 speed difficulty, at 97.3% accuracy."
+    ],
+    "explanation": null
+   }
+  ],
+  "plan": [
+   {
+    "skill": "stamina",
+    "text": "Play the practice maps below for their long streams, and try to hold your tapping to the end of each before worrying about accuracy."
+   },
+   {
+    "skill": "consistency",
+    "text": "Then consistency (73/100): go for full combos on maps at your level, finishing every attempt."
+   },
+   {
+    "skill": "speed",
+    "text": "Then speed (79/100): pick stream maps a little above your level and keep your tapping even through each stream."
+   }
+  ],
+  "maps": [
+   {
+    "beatmap_id": 3954641,
+    "name": "DragonForce - Astral Empire [Break of Dawn]",
+    "star_rating": 9.18,
+    "reason": "12% of its notes in streams of 16+ at 224 BPM; 9.2★, 2.0★ below your comfort level (11.2★)"
+   },
+   {
+    "beatmap_id": 2128030,
+    "name": "SOOOO - Happppy song [i am a blessing to the world.]",
+    "star_rating": 9.72,
+    "reason": "13% of its notes in streams of 16+ at 226 BPM; 9.7★, 1.5★ below your comfort level (11.2★)"
+   },
+   {
+    "beatmap_id": 3970329,
+    "name": "Imperial Circus Dead Decadence - Jashin no Konrei, Gi wa Ai to Shiru. [Zetsubou no Hana]",
+    "star_rating": 9.08,
+    "reason": "19% of its notes in streams of 16+ at 240 BPM; 9.1★, 2.1★ below your comfort level (11.2★)"
+   },
+   {
+    "beatmap_id": 1874165,
+    "name": "Unlucky Morpheus - Angreifer [Scharfrichter]",
+    "star_rating": 8.92,
+    "reason": "30% of its notes in streams of 16+ at 220 BPM; 8.9★, 2.3★ below your comfort level (11.2★)"
+   },
+   {
+    "beatmap_id": 5774158,
+    "name": "Demonic Resurrection - The Eye Of Eternity [Greater than Gods]",
+    "star_rating": 10.36,
+    "reason": "14% of its notes in streams of 16+ at 230 BPM; 10.4★, 0.8★ below your comfort level (11.2★)"
+   },
+   {
+    "beatmap_id": 1029307,
+    "name": "Imperial Circus Dead Decadence - Shinbatsu o Tadori Kyoukotsu ni Itaru [Shuusa]",
+    "star_rating": 8.92,
+    "reason": "27% of its notes in streams of 16+ at 250 BPM; 8.9★, 2.3★ below your comfort level (11.2★)"
+   },
+   {
+    "beatmap_id": 5653824,
+    "name": "Inferi - The Ophidian Form [Fleshcoil]",
+    "star_rating": 9.47,
+    "reason": "26% of its notes in streams of 16+ at 220 BPM; 9.5★, 1.7★ below your comfort level (11.2★)"
+   },
+   {
+    "beatmap_id": 4124721,
+    "name": "Zornheym - Trifecta of Horrors [Bound By Horrors Old And Gone]",
+    "star_rating": 9.0,
+    "reason": "25% of its notes in streams of 16+ at 220 BPM; 9.0★, 2.2★ below your comfort level (11.2★)"
+   },
+   {
+    "beatmap_id": 1031991,
+    "name": "Imperial Circus Dead Decadence - Yomi yori Kikoyu, Koukoku no Tou to Honoo no Shoujo. [Kyouaku]",
+    "star_rating": 8.92,
+    "reason": "33% of its notes in streams of 16+ at 220 BPM; 8.9★, 2.3★ below your comfort level (11.2★)"
+   },
+   {
+    "beatmap_id": 5640431,
+    "name": "Xanthochroid - In Putris Stagnum [Mirage]",
+    "star_rating": 9.14,
+    "reason": "44% of its notes in streams of 16+ at 220 BPM; 9.1★, 2.1★ below your comfort level (11.2★)"
+   }
+  ],
+  "model": null,
+  "tools_used": [],
+  "fallback_reason": null,
+  "rejected_words": null
+ },
+ "checks": [
+  {
+   "name": "structure: the three weakest, weakest first",
+   "passed": true,
+   "detail": "got ['stamina', 'consistency', 'speed'], expected ['stamina', 'consistency', 'speed']",
+   "value": null
+  },
+  {
+   "name": "structure: the two strongest",
+   "passed": true,
+   "detail": "got ['aim', 'reading'], expected ['aim', 'reading']",
+   "value": null
+  },
+  {
+   "name": "structure: the profile's scores",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "structure: a plan step per weakness",
+   "passed": true,
+   "detail": "plan for ['stamina', 'consistency', 'speed']",
+   "value": null
+  },
+  {
+   "name": "structure: the case's maps",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "numbers: all facts",
+   "passed": true,
+   "detail": "template words: nothing to check",
+   "value": null
+  },
+  {
+   "name": "maps: some were picked",
+   "passed": true,
+   "detail": "10 maps",
+   "value": null
+  },
+  {
+   "name": "maps: for the weakest skill",
+   "passed": true,
+   "detail": "for stamina, weakest is stamina",
+   "value": null
+  },
+  {
+   "name": "maps: one per mapset",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: none played",
+   "passed": true,
+   "detail": "",
+   "value": null
+  },
+  {
+   "name": "maps: within the allowed star range",
+   "passed": true,
+   "detail": "8.73-12.23",
+   "value": null
+  },
+  {
+   "name": "maps: in the first star range",
+   "passed": true,
+   "detail": "10% in 10.23-10.73",
+   "value": 0.1
+  },
+  {
+   "name": "maps: each has some stamina need",
+   "passed": true,
+   "detail": "",
+   "value": null
+  }
+ ]
+}

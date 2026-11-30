@@ -205,6 +205,7 @@ export interface CoachReport {
   model: string | null // e.g. "ollama:qwen3:8b"; null when no model was tried
   tools_used: string[]
   fallback_reason: string | null // why a model's words weren't used
+  rejected_words: string | null // the model's words when they were refused
 }
 
 // The report as a stream (server-sent events): steps while the coach works, then the report.
