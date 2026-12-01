@@ -29,6 +29,8 @@ dev = [
     "celery-types>=0.22",
     "respx>=0.23.1",
     "fakeredis>=2.40.0",
+    "pyyaml>=6.0.3",
+    "types-pyyaml>=6.0.12.20261122",
 ]
 
 [build-system]

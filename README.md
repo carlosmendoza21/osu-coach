@@ -61,6 +61,30 @@ docker compose up --build
 - Postgres 16 + pgvector on `5432`, Redis on `6379`
 - The `migrate` service runs `alembic upgrade head` before the API and worker start.
 
+### In production
+
+`docker-compose.prod.yml` goes on top of the dev file. Only [Caddy](https://caddyserver.com)
+faces the internet (ports 80 and 443): it gets the HTTPS certificate for `DOMAIN` by
+itself, serves the built React app and passes `/api/...` to the API (the same path
+Vite's proxy uses in development). Postgres, Redis and the API publish no ports, and
+their passwords come from `.env.prod`; the stack won't start without them.
+
+```bash
+cp .env.prod.example .env.prod   # fill in every value (passwords: openssl rand -hex 32)
+docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d --build
+```
+
+To try it on your own machine, set `DOMAIN=localhost` (Caddy makes a local certificate,
+which the browser warns about) and give it its own project name, so it gets its own
+database instead of the dev one (whose password is `osu`):
+`docker compose -p osu-coach-prod -f docker-compose.yml -f docker-compose.prod.yml
+--env-file .env.prod up -d --build`, then open https://localhost.
+
+- The app's pages are always checked again (`no-cache`), so a deploy shows at once;
+  built files have hashed names and are cached for a year; a missing one is a `404`
+- Bodies over 5 MB stop at Caddy; the API refuses replays over 4 MB itself
+- API docs at `/api/docs`; HSTS, `nosniff`, no framing; everything restarts on failure
+
 ## Develop
 
 ```bash
@@ -202,12 +226,13 @@ uv run pytest -m integration   # live tests: real Postgres, Redis and osu! API
 ```
 
 CI runs the unit tests, the Postgres tests (tables, migrations, sync and the players
-endpoint) and the evals that need no model (`check` and `recheck`) on every push.
+endpoint), the evals that need no model (`check` and `recheck`), and the production stack
+(started with new random passwords, then tested through Caddy) on every push.
 
 On Windows, async database code needs a selector event loop (psycopg can't use the
 default one); `tests/conftest.py` sets it for the tests, and the worker task sets it too.
 
-**Unit tests** ([`tests/unit/`](tests/unit), 1370 tests): call the code directly with nothing
+**Unit tests** ([`tests/unit/`](tests/unit), 1404 tests): call the code directly with nothing
 running. `respx` fakes the osu! token endpoint (and blocks any unmocked request),
 `fakeredis` stands in for Redis, and the rate limiter gets a fake clock, so a 60 s window
 runs instantly.
@@ -563,6 +588,23 @@ would bring back the wait this avoids).
 - The committed `evals/REPORT.md` matches one rebuilt from the committed results on the
   day it says it was built, so a result can't change without the report
 
+*The production stack's files* (34), read without Docker:
+- What faces the internet: only Caddy publishes ports (80, 443 and 443/udp); the dev
+  ports of Postgres, Redis and the API are reset, not added to (`ports: []` without
+  `!reset` would keep them); the API trusts forwarded headers only because nothing but
+  Caddy reaches it
+- Secrets: the passwords, the osu! keys and the domain stop the stack when missing (no
+  defaults); no dev password; Redis requires its password, and its health check gives
+  the same one; Postgres gets the password the app's URL uses
+- Settings: every dev setting is set in production too (one forgotten would fall back to
+  localhost), with `ENV=prod`; the example lists every required one, with no values (it's
+  committed), and git ignores `.env.prod` but not the example
+- Restarts: every long-running service restarts; `migrate` doesn't (it would run again
+  and again)
+- The parts agree: Caddy strips `/api` as Vite's proxy does and the API's root path is
+  `/api`; Caddy serves the folder the build is copied to; pages fall back to the app but
+  assets don't; errors are never cached; Caddy's upload limit is above the API's
+
 *LLM coaching report* (49), with a fake model that replays scripted answers:
 - The four tools, by the brief's names: the skill profile with every skill's evidence,
   the replays (raw UR, notes per pattern), misses by pattern worst first, the practice
@@ -681,7 +723,7 @@ statements are compiled to Postgres SQL:
 - The response has exactly the profile's fields, with the time in UTC; a username, a
   decimal or no id at all isn't an osu! id (`422`, `404`); the endpoint is documented
 
-**Integration tests** ([`tests/integration/`](tests/integration), 295 tests): use real
+**Integration tests** ([`tests/integration/`](tests/integration), 315 tests): use real
 Redis, real time, real processes, and the real osu! API with the credentials in `.env`.
 They skip with the reason if Redis isn't running (`docker compose up -d redis`) or the
 credentials are missing, and clean up their Redis keys even if a check fails.
@@ -961,6 +1003,17 @@ attributes, and a second run fetches none, and peppy's profile is scored again a
 stored as the task reports it, with recommendations for the weakest skill (as many
 stored as reported); for an unknown player nothing is fetched and no profile or
 recommendations are made. It writes to the dev database, like the app.
+
+*The production stack* (20, the production stack running; also run in CI; skips with the
+reason otherwise), through Caddy as a visitor reaches it: health over HTTPS and HTTP
+redirected (308, path and query kept); every page (and an unknown one) is the app,
+`no-cache`; a built file cached for a year, a missing one a `404` with `no-store` (it was
+the app's page, kept for a year, before these tests); public files served; security
+headers and no `Server`; gzip; the API only under `/api`, its docs working there; a body
+over 5 MB stopped by Caddy and one of 4.5 MB refused by the API with its own message; a
+report streamed through Caddy (with `PROD_COACH_PLAYER` set). In Docker: only Caddy
+published (80 and 443), Redis refusing no password and a wrong one but answering the
+right one, and Postgres refusing the dev password from inside the stack's network.
 
 **Frontend tests** ([`frontend/`](frontend), Vitest; also run in CI):
 
@@ -1338,6 +1391,14 @@ Both suites were checked against deliberately broken code:
   passing with nothing saved, judged-only folders as writers, lowest grades not capped or
   not sorted, the report written with CRLF, time per report summed, agreement shown
   without judgements, and a saved result changed without rebuilding the report
+- The production stack (25 breaks, 3 on the running stack): dev ports not reset or left
+  in, Redis published, defaults for the Postgres password or the domain, Redis without
+  its password or its health check without it, `migrate` restarting, a worker not, a dev
+  setting or `ENV` missing, the dev password, no root path, a value in the example or a
+  setting missing from it, `.env.prod` not ignored, Caddy keeping `/api` or serving
+  another folder, missing assets falling back to the app, pages or errors cached, an
+  upload limit under the API's; on the stack, errors keeping the route's cache header,
+  no compression, and the `Server` header sent
 
 `.gitattributes` marks `.osu` files as binary: git's `\r\n` to `\n` conversion would change
 a map file's MD5 and break the fixtures on other machines.
@@ -1400,13 +1461,14 @@ src/osu_coach/
                its rubric (judge.py), saved results (results.py), REPORT.md and
                re-checking (summary.py), the commands
 migrations/    Alembic
+docker-compose.prod.yml  the production stack, on top of docker-compose.yml (.env.prod)
 evals/cases/   the eval cases, one player each, as JSON
 evals/results/ saved reports and judgements, one folder per writer
 evals/hand_grades/ grades given by hand, one folder per writer
 evals/REPORT.md    the eval results, built from the two above
 frontend/      React + TypeScript (Vite): src/api.ts calls the API, src/types.ts its responses,
                src/pages/ the pages (home, player, upload, replay), src/components/ the
-               parts they share
+               parts they share; Dockerfile and Caddyfile: the production web server
 tests/
   unit/        no services needed
   fixtures/osu/  saved real osu! API responses

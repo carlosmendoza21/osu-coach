@@ -89,6 +89,39 @@ jobs:
         if: always()
         run: docker compose down --volumes
 
+  prod:
+    name: Production stack (through Caddy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Settings for this run
+        # New random passwords each run; the osu! keys only need to be set (nothing here
+        # calls osu!). DOMAIN=localhost: Caddy makes its own certificate.
+        run: |
+          {
+            echo "DOMAIN=localhost"
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)"
+            echo "REDIS_PASSWORD=$(openssl rand -hex 32)"
+            echo "OSU_CLIENT_ID=ci"
+            echo "OSU_CLIENT_SECRET=ci"
+          } > .env.prod
+      - name: Start the production stack
+        run: >
+          docker compose -p osu-coach-prod -f docker-compose.yml -f docker-compose.prod.yml
+          --env-file .env.prod up --build --detach --wait --wait-timeout 300
+      - run: uv sync --frozen
+      - name: Production tests
+        run: uv run pytest -m integration -q -rs tests/integration/test_prod_stack_live.py
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -p osu-coach-prod logs
+      - name: Stop stack
+        if: always()
+        run: docker compose -p osu-coach-prod down --volumes
+
   frontend:
     name: Frontend lint, types, tests, build
     runs-on: ubuntu-latest

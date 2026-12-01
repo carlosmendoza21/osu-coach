@@ -1,0 +1,73 @@
+# The production stack: docker-compose.yml with these changes on top.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d
+#
+# Only Caddy faces the internet (ports 80 and 443): it serves the site and passes /api/...
+# to the API. Postgres, Redis and the API publish no ports, and their passwords come from
+# .env.prod (copy .env.prod.example); the stack won't start without them.
+
+x-prod-env: &prod-env
+  ENV: prod
+  # Passwords go into these URLs as they are: use letters and digits only
+  # (`openssl rand -hex 32`), or they would need URL-encoding.
+  DATABASE_URL: postgresql+psycopg://osu:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}@postgres:5432/osu_coach
+  REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.prod}@redis:6379/0
+  OSU_CLIENT_ID: ${OSU_CLIENT_ID:?set OSU_CLIENT_ID in .env.prod}
+  OSU_CLIENT_SECRET: ${OSU_CLIENT_SECRET:?set OSU_CLIENT_SECRET in .env.prod}
+  COACH_LLM: ${COACH_LLM:-}
+  OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+
+services:
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.prod}
+    ports: !reset []
+    restart: unless-stopped
+
+  redis:
+    # Every client (the API, the workers, the health check) must give the password.
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.prod}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.prod}  # for the health check
+    ports: !reset []
+    restart: unless-stopped
+
+  migrate:
+    environment: *prod-env
+
+  api:
+    # Behind Caddy: --root-path makes the API docs work at /api/docs, and the forwarded
+    # headers give each request the visitor's address rather than Caddy's.
+    command: ["uvicorn", "osu_coach.main:app", "--host", "0.0.0.0", "--port", "8000",
+              "--root-path", "/api", "--proxy-headers", "--forwarded-allow-ips", "*"]
+    environment: *prod-env
+    ports: !reset []
+    restart: unless-stopped
+
+  worker:
+    environment: *prod-env
+    restart: unless-stopped
+
+  sync-worker:
+    environment: *prod-env
+    restart: unless-stopped
+
+  caddy:
+    build: ./frontend
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env.prod (localhost to try it locally)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"  # HTTP/3
+    volumes:
+      - caddy_data:/data  # certificates: kept, so a restart doesn't ask Let's Encrypt again
+      - caddy_config:/config
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

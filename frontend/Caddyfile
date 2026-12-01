@@ -1,0 +1,51 @@
+# The public site (production only; development uses Vite's server). Caddy gets an HTTPS
+# certificate for $DOMAIN by itself (Let's Encrypt); with DOMAIN=localhost it makes a local
+# one instead, for trying the production stack on your own machine.
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	# The API, without the /api prefix: the same paths Vite's proxy uses in development.
+	# Bodies over 5 MB stop here; the API refuses replays over its own 4 MB limit (5 MB
+	# lets every replay it accepts through, with the form's own bytes). Streamed reports
+	# (text/event-stream) are passed on as they're written.
+	handle_path /api/* {
+		request_body {
+			max_size 5MB
+		}
+		reverse_proxy api:8000
+	}
+
+	# Built assets have content hashes in their names, so they never change and can be
+	# cached for a year. A missing one is a 404, never index.html: a page from before a
+	# deploy asking for an old file would otherwise get HTML, kept for a year.
+	handle /assets/* {
+		root * /srv
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# The React app. A page's own address (/players/mrekk) is index.html: the app's
+	# router shows the page. index.html is checked again on every visit, so a deploy
+	# shows at once.
+	handle {
+		root * /srv
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Caddy's own errors (a missing asset, an upload too large, the API down): never
+	# cached, whatever the route above had set.
+	handle_errors {
+		header Cache-Control "no-store"
+		respond "{err.status_code} {err.status_text}"
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
