@@ -334,3 +334,26 @@ def test_bad_hit_object(line: str) -> None:
 
 def test_parse_result_type() -> None:
     assert isinstance(parse_osu(MAP_75), OsuFile)
+
+
+# ---------- StackLeniency ----------
+
+
+@pytest.mark.parametrize(
+    ("general", "want"),
+    [
+        ("", 0.7),  # osu!'s default, for a map that doesn't say
+        ("[General]\nStackLeniency: 0.3\n", 0.3),
+        ("[General]\nStackLeniency:0\n", 0.0),
+        ("[Metadata]\nStackLeniency: 0.3\n", 0.7),  # edge: only in [General]
+    ],
+)
+def test_stack_leniency(general: str, want: float) -> None:
+    rest = MAP_75.split("[Difficulty]")[1]
+
+    assert parse_osu(f"osu file format v14\n{general}[Difficulty]{rest}").stack_leniency == want
+
+
+def test_a_bad_stack_leniency_is_named() -> None:
+    with pytest.raises(OsuFileError, match=r"line 3: bad StackLeniency"):
+        parse_osu("osu file format v14\n[General]\nStackLeniency: lots\n")

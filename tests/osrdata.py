@@ -6,12 +6,15 @@ lazer block settable, so tests don't need real players' replays.
 
 import json
 import lzma
+import math
 import struct
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from osu_coach.judge import slider_timeline
 from osu_coach.osrfile import LONG_SCORE_ID_VERSION, MOD_BITS
+from osu_coach.osufile import OsuFile
 
 CHECKSUM = "ce03ee786a8f8c2bf794cc3ced189bbb"
 PLAYED_AT = datetime(2026, 4, 28, 2, 17, 2, 332400, tzinfo=UTC)
@@ -122,9 +125,40 @@ def play(
         key = 1 if n % 2 == 0 else 2
         events += [(t, h.x, h.y, key), (t + 30, h.x, h.y, 0)]
         n += 1
+    return deltas(events)
+
+
+def full_play(osu: OsuFile, errors: Sequence[int] = (0,)) -> list[RawFrame]:
+    """Frames that play a whole map, all 300s by stable's rules and lazer's: circles
+    tapped, sliders held and followed to their end, spinners spun (6 turns a second)."""
+    events: list[tuple[int, float, float, int]] = []
+    n = 0
+    for h in osu.hit_objects:
+        if h.kind == "spinner":
+            assert h.end_time_ms is not None
+            for t in range(h.time_ms, h.end_time_ms, 10):
+                a = 2 * math.pi * 6 * (t - h.time_ms) / 1000
+                events.append((t, 256 + 80 * math.cos(a), 192 + 80 * math.sin(a), 1))
+            events.append((h.end_time_ms, 256, 192, 0))
+            continue
+        t = h.time_ms + errors[n % len(errors)]
+        key = 1 if n % 2 == 0 else 2
+        n += 1
+        events.append((t, h.x, h.y, key))
+        end = t + 30
+        if h.kind == "slider":
+            line = slider_timeline(osu, h)
+            end = int(line.end_ms)
+            events += [(s, *line.ball(s), key) for s in range(t + 10, end, 10)]
+        events.append((end, h.x, h.y, 0))
+    return deltas(events)
+
+
+def deltas(events: Sequence[tuple[int, float, float, int]]) -> list[RawFrame]:
+    """Frames as a replay stores them: each one's time since the last."""
     frames: list[RawFrame] = []
     last = 0
-    for t, x, y, keys in sorted(events):
+    for t, x, y, keys in sorted(events, key=lambda e: e[0]):
         frames.append((t - last, x, y, keys))
         last = t
     return frames

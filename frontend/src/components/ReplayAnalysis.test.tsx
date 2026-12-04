@@ -78,7 +78,7 @@ test("when they differ, it's said, with the known reason", () => {
   render(<ReplayAnalysis detail={replayDetail({ matches_official: false })} />)
 
   const counts = screen.getByRole('table', { name: /Hit counts/ })
-  expect(counts).toHaveTextContent("differs from osu! (spinners aren't judged yet)")
+  expect(counts).toHaveTextContent("differs from osu!'s counts")
   expect(within(counts).queryByText('✓ matches osu!')).toBeNull()
 })
 

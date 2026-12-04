@@ -238,7 +238,7 @@ endpoint), the evals that need no model (`check` and `recheck`), and the product
 On Windows, async database code needs a selector event loop (psycopg can't use the
 default one); `tests/conftest.py` sets it for the tests, and the worker task sets it too.
 
-**Unit tests** ([`tests/unit/`](tests/unit), 1421 tests): call the code directly with nothing
+**Unit tests** ([`tests/unit/`](tests/unit), 1557 tests): call the code directly with nothing
 running. `respx` fakes the osu! token endpoint (and blocks any unmocked request),
 `fakeredis` stands in for Redis, and the rate limiter gets a fake clock, so a 60 s window
 runs instantly.
@@ -339,7 +339,7 @@ endings, one with `\n`):
 - Files are written to a temporary file and renamed: a write that fails halfway leaves
   the old file untouched, and no `.tmp` files are left behind
 
-*`.osu` parser* (68), on the two real map files and small hand-written ones:
+*`.osu` parser* (73), on the two real map files and small hand-written ones:
 - Both real maps give exactly the circle, slider and spinner counts and the AR/OD/CS/HP
   osu!'s API reports; objects come in time order; `\r\n` and `\n` files parse the same;
   the result is read-only
@@ -349,6 +349,7 @@ endings, one with `\n`):
   a spinner), trailing commas, decimal times, all four slider curve types, extra fields
 - Anything broken raises `OsuFileError` naming the line: a file that isn't `.osu`, a
   missing or non-numeric difficulty value, bad timing points, bad or unknown hit objects
+- `StackLeniency` from `[General]` only, 0.7 when a map doesn't say
 
 *`.osr` parser* (111), on replays built byte by byte (`tests/osrdata.py`), so every field
 can be set:
@@ -384,7 +385,7 @@ no longer reports AR or OD with mods, so there's nothing live to check):
 - Mods that change nothing are allowed; Relax, Autopilot, Auto, Mirror, lazer's custom
   difficulty and Wind Up are refused, naming every one, as are HR with EZ and two speed mods
 
-*Judging a replay* (43), on small maps and presses built by hand (OD 10, CS 4, AR 10):
+*Judging a replay* (124), on small maps and presses built by hand (OD 10, CS 4, AR 10):
 - Timing: each window's edge, early presses inside 400 ms as misses, a press 401 ms early
   ignored (the next one still hits), a late press finding the circle already missed, and
   circles never pressed or after the replay ends as misses
@@ -396,10 +397,35 @@ no longer reports AR or OD with mods, so there's nothing live to check):
   stacked circles are hit in order
 - Note lock: a later circle shakes until the latest earlier one is judged or its time
   has come, then hitting it misses every earlier circle still waiting (marked forced)
-- Slider heads are judged like circles; spinners are left out for now; maps in file
-  formats before v5 play 24 ms later
+- In lazer, a slider's result is its head's, judged like a circle; maps in file formats
+  before v5 play 24 ms later
+- Stacked notes are hit where they're drawn, not where the file says
+- A slider's parts: its ticks (none within 10 ms of an end, mirrored on the way back, each
+  beat whatever the slider's speed before format v8), repeats, and its end 36 ms early but
+  never before its middle; the ball goes there and back, flipped by HR, moved by its stack
+- In stable, a slider's result is how much was followed: everything a 300, exactly half a
+  100, letting go just before or after the early end check, the head never hit, only the
+  head, nothing. The head's timing doesn't count (90 ms late is still a 300) but is kept for
+  UR. Following starts within 1 radius of the ball and lasts within 2.4, with a key held
+  before a part and still held at the whole ms it's checked; between two frames the cursor
+  moves straight from one to the next
+- stable's note lock: a later note shakes until the earlier one is judged, not just until
+  its time has come, and while a slider is still going (unless it ends within 3 ms). A
+  circle that has just run out still locks for 2 ms
+- Spinners, in both: turns against what the OD asks for (either way round, with a key held,
+  only during the spinner, at most 477 a minute); judgements in map order
 
-*Analysis* (31), with hand-made judgements and a fake session:
+*Slider paths* (23): points known by geometry on straight lines, Béziers (a parabola's top,
+a sharp corner at a repeated point), arcs either way round and the long way, and Catmull
+curves; three points in a line or four points aren't an arc; the path cut to the slider's
+length or extended the way it was going; sliders that go nowhere stay at their head
+
+*Stacking* (24): how high each note stacks, by the rule for format v6 on and the older one:
+under 3 px and within the map's leniency of the note before (each at its limit), notes on a
+slider's end going the other way, spinners never; the two rules differing for a slider that
+comes back; a tenth of the radius up and left per step
+
+*Analysis* (34), with hand-made judgements and a fake session:
 - UR is 10 x the population spread of the timing errors (two hits 5 ms either side give
   50, not 70.7); the mean error shows early/late bias; the aim error is the mean distance
   from circle centers. Only hits count: a miss, even an early press, has no timing
@@ -411,10 +437,11 @@ no longer reports AR or OD with mods, so there's nothing live to check):
 - Results by pattern: every result listed (0 where none), joined through the map the
   replay was analyzed against, object by object, for this replay only
 - Analyzing a stored replay, on map 22423 with replays built to play it: the map's file is
-  asked for with the replay's checksum, all 251 circles and slider heads are judged and
-  stored, and `matches_official` compares every count with the file's (false here when
-  osu! also counts the 3 spinners, true when the header agrees; skipping a stacked note
-  lets the next tap hit it, a 50, and misses the next). DT's speed reaches the stats, HR
+  asked for with the replay's checksum, all 254 objects are judged and stored, and
+  `matches_official` compares every count with the file's (skipping a stacked note lets the
+  next tap hit it, a 50, and misses the next). Each replay is judged by its own game's
+  rules: sliders tapped but not followed are 300s in lazer and not in stable, and a play
+  that follows and spins everything is 254 300s in both. DT's speed reaches the stats, HR
   flips the map; an unknown replay, a map not stored yet, or RX store nothing
 - Our counts from the stored results: 0 where a result never happened, and none at all
   (not four zeros) for a replay not analyzed yet
@@ -739,7 +766,8 @@ statements are compiled to Postgres SQL:
 - The response has exactly the profile's fields, with the time in UTC; a username, a
   decimal or no id at all isn't an osu! id (`422`, `404`); the endpoint is documented
 
-**Integration tests** ([`tests/integration/`](tests/integration), 322 tests): use real
+**Integration tests** ([`tests/integration/`](tests/integration), 402 tests with the 23
+replays in `data/replays/`, 4 each): use real
 Redis, real time, real processes, and the real osu! API with the credentials in `.env`.
 They skip with the reason if Redis isn't running (`docker compose up -d redis`) or the
 credentials are missing, and clean up their Redis keys even if a check fails.
@@ -838,7 +866,7 @@ current #1 player's for new ones) are downloaded and parsed; every one matches o
 on object counts and AR/OD/CS/HP. Their pattern features are computed too: no slider runs
 into the next note on any of them, and both streams and jumps are found.
 
-*`.osr` replays* (9), on the real replays in `data/replays/` (gitignored: they're other
+*`.osr` replays* (69: 3 for each of the 23), on the real replays in `data/replays/` (gitignored: they're other
 players' plays; skipped if there are none). Each reads with frame times that never go
 back, the score id matches the website's file name, and (needs Redis and credentials)
 osu! finds the map by the replay's checksum, matching the file name's map id; the judged
@@ -855,11 +883,14 @@ storing the objects rolls the map back too; and a real fetch from osu! (needs Re
 credentials). `maps_to_fetch` lists a player's osu! standard maps without hit objects:
 not maps already fetched, other modes or other players' maps, and each map once.
 
-*Judging real replays* (3; needs the replays in `data/replays/`, Redis and credentials):
-Day 4's goal. Each replay's map is downloaded and the replay judged: our 300/100/50/miss
-counts equal the official ones osu! wrote into the file, every circle and slider head is
-judged once, and the timing looks like a real player's (mean near 0, UR 30-200). All
-three current replays match exactly (gwb 1186/24/2/9, mrekk 2224/14/0/0 and 2838/18/0/0).
+*Judging real replays* (23; needs the replays in `data/replays/`, Redis and credentials):
+Day 4's goal. Each replay's map is downloaded and the replay judged by its own game's rules,
+and our 300/100/50/miss counts are compared with the official ones osu! wrote into the file.
+All 23 match exactly: 3 lazer replays (gwb 1186/24/2/9, mrekk 2224/14/0/0 and 2838/18/0/0)
+and 20 stable ones (one player, no mods, 6,485 objects), none of which matched by lazer's
+rules. stable's finest rules were worked out from these same 20 replays, so other players'
+and mods' replays are still to be tried. Every object is judged once, and the timing looks
+like a person's (mean within 20 ms, UR 30-350).
 
 *Analysis* (21, Postgres; also run in CI), on map 22423 and replays built on it: results
 and summary stored and read back exactly; analyzing again replaces everything (fewer
@@ -868,12 +899,13 @@ replay has empty columns. Deleting a replay deletes its results; an analyzed map
 deleted; results need a replay and are one per object. Results by pattern equal a tally
 of the stored objects' labels, cover every object, and are empty before analysis.
 Analyzing a stored replay that plays the map (6 ms either side) with a real session,
-which expires loaded rows on commit as the worker's does: 251 results, UR 60, the map's
+which expires loaded rows on commit as the worker's does: 254 results, UR 60, the map's
 id and analysis time on the replay, the same rows when analyzed twice; a replay whose map
 isn't stored, or no replay at all, is refused. Our counts are none before analysis and
 exact after; `GET /replays/{id}` against Postgres shows a replay pending (with its map
-already) and then analyzed (251 300s, matching osu!, UR 60), and `404` for no replay.
-Its chart data: `409` before analysis, then every circle and slider head in map order at
+already) and then analyzed (254 300s, matching the file's counts, UR 60), and `404` for no replay.
+Its chart data: `409` before analysis, then every circle and slider head (no spinners:
+they have no timing or place to aim at) in map order at
 the map file's positions, with the taps' 6 ms either way and every frame counted; a DT
 play's timing in real time (4 ms); an HR play's notes flipped as the player saw them;
 `404` for no replay.
@@ -1247,6 +1279,18 @@ Both suites were checked against deliberately broken code:
   as circles, a flipped error sign, and unpressed circles left out. Removing the "not on
   screen yet" check changes nothing: a circle appears at least 450 ms early and a press
   more than 400 ms early never counts, so the check only stops the search early
+- stable's rules, slider paths and stacking (45 breaks): each game judged by the other's
+  rules; the end checked on time or before the middle, ticks at the very end, not mirrored
+  or spaced by speed in old formats, no repeats; the ball not coming back or not flipped;
+  following from 2.4 radii, only within 1, without a key or with smoke; half not enough for
+  a 100, the head not counted; a key let go in the ms of a check or pressed just after it
+  counting, the cursor jumping between frames, no 2 ms of lock after a circle runs out (or
+  in lazer too); lazer's note lock, running sliders not locking, no 3 ms
+  leniency; spinning without a key, too fast, one way only or before the spinner; results
+  out of order; paths not cut or extended, red anchors ignored, arcs the wrong way, a line
+  as a circle, Catmull as Bézier; notes not stacked or stacked the wrong way, at exactly
+  3 px, without the map's leniency, by one rule for every format, or not on a slider's end;
+  `StackLeniency` from any section; spinners in the charts
 - `analysis.py` and its migration (22 breaks): a sample spread instead of the population's,
   misses' timing counted, song time instead of real time or the rate the wrong way, UR or
   aim from one hit, no delete before inserting or deleting every replay's results, no
@@ -1466,7 +1510,10 @@ src/osu_coach/
   beatmaps.py  fetch one map: details, verified .osu file, hit objects (fetch_beatmap task)
   osrfile.py   parse .osr replays (stable and lazer): header, mods, frames
   difficulty.py  play conditions: mods applied, hit windows, circle radius, approach time
-  judge.py     judge a replay hit by hit (lazer's rules): result, timing, aim, note lock
+  judge.py     judge a replay hit by hit, by stable's or lazer's rules: result, timing, aim,
+               note lock, sliders followed, spinners
+  slider_path.py  where a slider's ball is: osu!'s four curve types, cut to length
+  stacking.py  notes at one spot, drawn a little apart (and hit where they're drawn)
   analysis.py  analyze a stored replay: judge it, store UR, timing bias, aim, hit by hit
   charts.py    the data behind a replay's charts: each note's timing, aim, place; cursor grid
   attributes.py  osu!'s aim/speed difficulty for each played map and mods (fetch_attributes)

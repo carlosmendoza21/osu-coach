@@ -16,7 +16,7 @@ from sqlalchemy import create_engine, text
 
 from osu_coach.config import get_settings
 from osu_coach.osufile import parse_osu
-from tests.osrdata import osr, play
+from tests.osrdata import full_play, osr
 from tests.support import FIXTURES, load
 
 pytestmark = pytest.mark.integration
@@ -237,12 +237,13 @@ def test_a_bad_upload_is_refused(api: httpx.Client) -> None:
 
 
 def test_uploading_a_replay_analyzes_it(api: httpx.Client) -> None:
-    # Day 4's goal end to end: a replay that plays map 22423 (taps 6 ms either side) is
+    # Day 4's goal end to end: a replay that plays all of map 22423 (6 ms either side) is
     # uploaded; the map is fetched, then the replay judged and its analysis stored, with
     # no one running anything. The map's objects and any earlier run's analysis go first.
     osu_file = parse_osu((FIXTURES / "22423.osu").read_text(encoding="utf-8"))
-    judged = sum(1 for h in osu_file.hit_objects if h.kind != "spinner")
-    frames = play(osu_file.hit_objects, errors=(-6, 6))
+    judged = len(osu_file.hit_objects)
+    tapped = sum(1 for h in osu_file.hit_objects if h.kind != "spinner")
+    frames = full_play(osu_file, errors=(-6, 6))
     data = osr(checksum=MAP_22423, player="osu-coach-analysis-test", frames=frames, seed=None)
     forget_analysis("osu-coach-analysis-test")
     dev_db("DELETE FROM hit_objects WHERE beatmap_id = 22423")
@@ -275,13 +276,13 @@ def test_uploading_a_replay_analyzes_it(api: httpx.Client) -> None:
     assert sum(detail["judged"].values()) == judged
     assert sum(sum(c.values()) for c in detail["by_pattern"].values()) == judged
 
-    # And the charts' data: every judged note with its timing, and the cursor's grid.
+    # And the charts' data: every note with its timing (no spinners), and the cursor's grid.
     charts = api.get(f"/replays/{replay_id}/charts").json()
-    assert len(charts["notes"]) == judged
+    assert len(charts["notes"]) == tapped
     assert {n["error_ms"] for n in charts["notes"]} == {-6.0, 6.0}
     grid = charts["cursor"]
     assert len(grid["counts"]) == grid["cols"] * grid["rows"] == 64 * 48
-    assert sum(grid["counts"]) + grid["off_playfield"] == 2 * judged  # down and up per tap
+    assert sum(grid["counts"]) + grid["off_playfield"] == len(frames)
 
 
 def test_an_unknown_replay_is_404(api: httpx.Client) -> None:

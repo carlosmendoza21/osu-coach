@@ -88,7 +88,7 @@ export default function ReplayAnalysis({ detail }: { detail: ReplayDetail }) {
           Hit counts{' '}
           {matches_official === true && <span className="match ok">✓ matches osu!</span>}
           {matches_official === false && (
-            <span className="match off">differs from osu! (spinners aren't judged yet)</span>
+            <span className="match off">differs from osu!'s counts</span>
           )}
         </caption>
         <thead>

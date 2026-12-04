@@ -35,7 +35,7 @@ from osu_coach.osrfile import parse_replay
 from osu_coach.osu.files import BeatmapFiles
 from osu_coach.osufile import parse_osu
 from osu_coach.replays import frames_frame
-from tests.osrdata import RawFrame, osr, play
+from tests.osrdata import RawFrame, full_play, osr, play
 from tests.support import FIXTURES, load
 
 PG = postgresql.dialect()  # type: ignore[no-untyped-call]  # SQLAlchemy leaves it untyped
@@ -302,13 +302,15 @@ class AnalyzeEnv:
         self.replay(frames=play(MAP_22423.hit_objects))
 
     def replay(
-        self, frames: list[RawFrame], mods: list[str] | None = None, counts: tuple[int, ...] = ()
-    ) -> None:
+        self, frames: list[RawFrame], mods: list[str] | None = None,
+        counts: tuple[int, ...] = (), lazer: bool = True,
+    ) -> None:  # fmt: skip
         table = frames_frame(parse_replay(osr(frames=frames, seed=None)).frames)
         table.write_parquet(self.data_dir / "frames.parquet")
         c300, c100, c50, cmiss = counts or (254, 0, 0, 0)
         self.row: Replay | None = Replay(
             id=7, beatmap_checksum=CHECKSUM_22423, mods=mods or [], frames_path="frames.parquet",
+            lazer=lazer,
             count_300=c300, count_100=c100, count_50=c50, count_miss=cmiss,
         )  # fmt: skip
 
@@ -334,14 +336,14 @@ async def test_analyze_a_replay(aenv: AnalyzeEnv) -> None:
     summary = await aenv.run()
 
     [(replay_id, beatmap_id, js, stats)] = aenv.stored
-    assert (replay_id, beatmap_id, len(js)) == (7, 22423, JUDGED)
-    assert stats.counts == {"300": JUDGED, "100": 0, "50": 0, "miss": 0}
+    assert (replay_id, beatmap_id, len(js)) == (7, 22423, JUDGED + 3)
+    # Every note tapped on time; the 3 spinners, never spun, are misses.
+    assert stats.counts == {"300": JUDGED, "100": 0, "50": 0, "miss": 3}
     assert summary == {
         "replay_id": 7,
         "beatmap_id": 22423,
         "counts": stats.counts,
-        # osu! also counts the 3 spinners, which aren't judged yet: no match on this map.
-        "matches_official": False,
+        "matches_official": False,  # the header says 254 300s
         "unstable_rate": 0.0,
     }
     # The map's file is asked for with the replay's checksum, so a wrong copy is refused.
@@ -352,11 +354,36 @@ async def test_matches_official_compares_every_count(aenv: AnalyzeEnv) -> None:
     # Skipping object 4: the next tap (object 5's, 107 ms later) lands on 4, which is
     # stacked under it and still inside its 50 window, so 4 is a 50 and 5 a miss.
     skipped = play(MAP_22423.hit_objects, missed=(4,))
-    aenv.replay(skipped, counts=(JUDGED - 2, 0, 1, 1))
+    aenv.replay(skipped, counts=(JUDGED - 2, 0, 1, 4))  # and the 3 spinners
     assert (await aenv.run())["matches_official"] is True
 
-    aenv.replay(skipped, counts=(JUDGED - 2, 1, 0, 1))  # a 100 where we judged a 50
+    aenv.replay(skipped, counts=(JUDGED - 2, 1, 0, 4))  # a 100 where we judged a 50
     assert (await aenv.run())["matches_official"] is False
+
+
+async def test_each_replay_is_judged_by_its_own_games_rules(aenv: AnalyzeEnv) -> None:
+    # Sliders tapped but not followed: 300s in lazer, never in stable.
+    taps = play(MAP_22423.hit_objects)
+    sliders = sum(h.kind == "slider" for h in MAP_22423.hit_objects)
+    aenv.replay(taps, lazer=True)
+    await aenv.run()
+    aenv.replay(taps, lazer=False)
+    await aenv.run()
+
+    by_lazer, by_stable = (s[3].counts for s in aenv.stored)
+    assert by_lazer["300"] == JUDGED
+    assert by_stable["300"] == JUDGED - sliders
+    assert by_stable["miss"] == 3  # the heads were hit: no slider is a miss
+
+
+@pytest.mark.parametrize("lazer", [True, False], ids=["lazer", "stable"])
+async def test_a_whole_map_played_is_all_300s(aenv: AnalyzeEnv, lazer: bool) -> None:
+    aenv.replay(full_play(MAP_22423), lazer=lazer)
+
+    summary = await aenv.run()
+
+    assert summary["counts"] == {"300": 254, "100": 0, "50": 0, "miss": 0}
+    assert summary["matches_official"] is True  # spinners too
 
 
 async def test_speed_mods_reach_the_stats(aenv: AnalyzeEnv) -> None:

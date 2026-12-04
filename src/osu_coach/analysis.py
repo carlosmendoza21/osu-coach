@@ -163,7 +163,8 @@ async def analyze_replay(
     frames = [Frame(*row) for row in table.iter_rows()]
 
     conditions = play_conditions(osu.difficulty, replay.mods)
-    judgements = judge(osu, frames, conditions)
+    # stable and lazer judge sliders differently: each replay by its own game's rules.
+    judgements = judge(osu, frames, conditions, stable=not replay.lazer)
     stats = replay_stats(judgements, conditions.rate)
     # Read before storing: the commit expires the loaded row, and reloading it here
     # would need another query.
@@ -180,7 +181,7 @@ async def analyze_replay(
         "beatmap_id": beatmap_id,
         "counts": stats.counts,
         # Whether our judging agrees with osu!'s own counts in the file: the check that
-        # the analysis is right (it can't be yet for maps with spinners).
+        # the analysis is right.
         "matches_official": stats.counts == official,
         "unstable_rate": stats.unstable_rate,
     }

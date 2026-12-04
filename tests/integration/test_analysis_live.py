@@ -44,7 +44,7 @@ from tests.integration.test_replays_live import (
     rows,
     store,
 )
-from tests.osrdata import osr, play
+from tests.osrdata import full_play, osr
 from tests.support import FIXTURES
 from tests.unit.test_beatmaps import FakeFiles
 
@@ -250,7 +250,9 @@ async def test_results_by_pattern_before_analysis(db: AsyncEngine, tmp_path: Pat
 # ---------- analyze_replay ----------
 
 MAP = parse_osu((FIXTURES / "22423.osu").read_text(encoding="utf-8"))
-JUDGED = sum(1 for h in MAP.hit_objects if h.kind != "spinner")  # 251: 3 spinners
+TAPPED = sum(1 for h in MAP.hit_objects if h.kind != "spinner")  # 251: 3 spinners
+JUDGED = len(MAP.hit_objects)  # 254: spinners too
+FRAMES = full_play(MAP, errors=(-6, 6))
 
 
 async def run_analysis(db: AsyncEngine, tmp_path: Path, replay_id: int) -> dict[str, object]:
@@ -261,11 +263,11 @@ async def run_analysis(db: AsyncEngine, tmp_path: Path, replay_id: int) -> dict[
 
 
 async def played_replay(db: AsyncEngine, tmp_path: Path, mods: int = 0) -> int:
-    """Map 22423 stored, and a stored replay playing it (taps 6 ms either side)."""
+    """Map 22423 stored, and a stored (stable) replay playing all of it: taps 6 ms
+    either side, sliders followed, spinners spun."""
     await fetch_map(db, LookupOsu())
-    frames = play(MAP.hit_objects, errors=(-6, 6))
     counts = (JUDGED, 0, 0, 0, 0, 0)
-    data = osr(checksum=MAP_22423, frames=frames, seed=None, counts=counts, mods=mods)
+    data = osr(checksum=MAP_22423, frames=FRAMES, seed=None, counts=counts, mods=mods)
     return (await store(db, tmp_path, data)).id
 
 
@@ -384,7 +386,8 @@ async def test_charts_of_an_analyzed_replay(db: AsyncEngine, tmp_path: Path) -> 
     assert body["windows"] == {"great": 37.5, "ok": 83.5, "meh": 129.5}  # map 22423 is OD 7
     assert [n["idx"] for n in notes] == [
         i for i, h in enumerate(MAP.hit_objects) if h.kind != "spinner"
-    ]  # every circle and slider head, in map order
+    ]  # every circle and slider head, in map order: no spinners
+    assert len(notes) == TAPPED
     assert {n["error_ms"] for n in notes} == {-6.0, 6.0}  # the taps, 6 ms either side
     assert {n["result"] for n in notes} == {"300"}
     # Each note sits where the map file puts it, with its stored pattern.
@@ -394,7 +397,7 @@ async def test_charts_of_an_analyzed_replay(db: AsyncEngine, tmp_path: Path) -> 
     # Every tap was on a note's center; each frame is counted once, on or off the field.
     grid = body["cursor"]
     assert grid["counts"][0] == 0 and max(grid["counts"]) > 0
-    assert sum(grid["counts"]) + grid["off_playfield"] == 2 * JUDGED
+    assert sum(grid["counts"]) + grid["off_playfield"] == len(FRAMES)
 
 
 async def test_charts_of_a_dt_play_are_in_real_time(db: AsyncEngine, tmp_path: Path) -> None:

@@ -2,18 +2,32 @@
 
 Small maps and presses are built by hand, so each rule can be checked alone. The map is
 OD 10 (300 within 19.5 ms, 100 within 59.5, 50 within 99.5), CS 4 (radius about 36.5 px)
-and AR 10 (objects appear 450 ms early). Real replays checked against their official
-counts are in tests/integration/test_judge_live.py.
+and AR 10 (objects appear 450 ms early). Judged by lazer's rules unless a test says stable.
+Real replays checked against their official counts are in
+tests/integration/test_judge_live.py.
 """
 
+import math
 from collections.abc import Sequence
+from dataclasses import replace
 
 import pytest
 
 from osu_coach.difficulty import play_conditions
-from osu_coach.judge import EARLY_FORMAT_OFFSET_MS, Judgement, counts, judge
+from osu_coach.judge import (
+    EARLY_FORMAT_OFFSET_MS,
+    Judgement,
+    counts,
+    followed_parts,
+    judge,
+    rotations,
+    slider_timeline,
+    spinner_result,
+    spins_required,
+    stable_slider_result,
+)
 from osu_coach.osrfile import Frame
-from osu_coach.osufile import Difficulty, HitKind, HitObject, OsuFile
+from osu_coach.osufile import Difficulty, HitKind, HitObject, OsuFile, TimingPoint
 
 M1, M2, K1, K2, SMOKE = 1, 2, 5, 10, 16  # as replays store keys (K1 also sets M1's bit)
 P, Q = (100.0, 100.0), (400.0, 300.0)  # two places far apart
@@ -25,7 +39,8 @@ def obj(time_ms: int, at: tuple[float, float] = P, kind: HitKind = "circle") -> 
 
 def osu_file(*objects: HitObject, version: int = 14) -> OsuFile:
     diff = Difficulty(hp=5, cs=4, od=10, ar=10, slider_multiplier=1.4, slider_tick_rate=1)
-    return OsuFile(version, diff, (), tuple(objects))
+    # Every real map has a timing point; stacking needs one to know when sliders end.
+    return OsuFile(version, diff, (TimingPoint(0, 500, True),), tuple(objects))
 
 
 def tap(time_ms: int, at: tuple[float, float] = P, key: int = M1) -> list[Frame]:
@@ -34,11 +49,12 @@ def tap(time_ms: int, at: tuple[float, float] = P, key: int = M1) -> list[Frame]
 
 
 def run(
-    osu: OsuFile, *taps: list[Frame], mods: Sequence[str] = (), end: int = 100_000
-) -> list[Judgement]:
+    osu: OsuFile, *taps: list[Frame], mods: Sequence[str] = (), end: int = 100_000,
+    stable: bool = False,
+) -> list[Judgement]:  # fmt: skip
     frames = sorted((f for t in taps for f in t), key=lambda f: f.time_ms)
     frames.append(Frame(end, 0, 0, 0))  # the replay runs on past the last object
-    return judge(osu, frames, play_conditions(osu.difficulty, list(mods)))
+    return judge(osu, frames, play_conditions(osu.difficulty, list(mods)), stable=stable)
 
 
 def results(judgements: Sequence[Judgement]) -> list[str]:
@@ -259,13 +275,6 @@ def test_slider_heads_are_judged_like_circles() -> None:
     assert [(j.kind, j.result) for j in js] == [("slider", "100"), ("circle", "300")]
 
 
-def test_spinners_are_left_out_for_now() -> None:
-    # Not judged yet; the circle after keeps its place in the map (idx 2).
-    js = run(osu_file(obj(1000), obj(2000, kind="spinner"), obj(5000)), tap(1000), tap(5000))
-
-    assert [(j.idx, j.result) for j in js] == [(0, "300"), (2, "300")]
-
-
 @pytest.mark.parametrize(("version", "offset"), [(4, EARLY_FORMAT_OFFSET_MS), (5, 0), (14, 0)])
 def test_old_file_formats_play_24_ms_later(version: int, offset: int) -> None:
     [j] = run(osu_file(obj(1000), version=version), tap(1024))
@@ -287,3 +296,327 @@ def test_counts() -> None:
 
     assert counts(js) == {"300": 2, "100": 1, "50": 1, "miss": 1}
     assert counts([]) == {"300": 0, "100": 0, "50": 0, "miss": 0}
+
+
+# ---------- Stacking ----------
+
+
+@pytest.mark.parametrize("stable", [False, True], ids=["lazer", "stable"])
+def test_a_stacked_note_is_hit_where_its_drawn(stable: bool) -> None:
+    # The first of two is drawn a tenth of the radius (3.65 px) up and left. 34 px from P
+    # towards the lower right is on the circle unmoved, but 39 px from where it's drawn.
+    osu = osu_file(obj(1000), obj(1300))  # within 0.7 of the 450 ms approach
+    d = 34 / math.sqrt(2)
+
+    [first, _] = run(osu, tap(1000, (P[0] + d, P[1] + d)), stable=stable)
+    assert first.result == "miss"
+    [first, _] = run(osu, tap(1000, (P[0] - d, P[1] - d)), stable=stable)
+    assert first.distance_px == pytest.approx(34 - 3.65 * math.sqrt(2), abs=0.01)
+
+
+# ---------- Sliders: where the ball is and what must be followed ----------
+
+# The test map: 140 px a beat, 500 ms beats, so 0.28 px a ms; a tick each 140 px.
+
+
+def slider(length: float = 280, slides: int = 1, time_ms: int = 1000) -> HitObject:
+    """A straight slider to the right from P. 280 px: 1000 ms, one tick halfway."""
+    end = (P[0] + length, P[1])
+    return HitObject("slider", *P, time_ms, False, "L", (end,), slides, length)
+
+
+@pytest.mark.parametrize(
+    ("s", "parts"),
+    [
+        (slider(280), [1500, 1964]),  # a tick, and the end 36 ms early
+        (slider(140), [1464]),  # no tick on the end itself
+        (slider(142.7), [1000 + 142.7 / 0.28 - 36]),  # edge: a tick under 10 ms from the end
+        (slider(143), [1500, 1000 + 143 / 0.28 - 36]),  # edge: just over 10 ms
+        (slider(140, slides=2), [1500, 1964]),  # a repeat
+        (slider(210, slides=2), [1500, 1750, 2000, 2464]),  # back: the same tick, mirrored
+        (slider(14), [1025]),  # edge: 50 ms long: never before its middle
+    ],
+    ids=["tick", "no-tick", "too-near-end", "near-end", "repeat", "mirrored", "short"],
+)
+def test_a_sliders_parts(s: HitObject, parts: list[float]) -> None:
+    assert slider_timeline(osu_file(s), s).parts == pytest.approx(parts)
+
+
+@pytest.mark.parametrize(
+    ("version", "ticks"), [(7, [1250, 1500, 1750]), (8, [1500])], ids=["v7", "v8"]
+)
+def test_before_format_8_slider_speed_doesnt_space_out_the_ticks(
+    version: int, ticks: list[float]
+) -> None:
+    # Twice the speed (an inherited point of -50): 560 px take 1000 ms.
+    s = slider(560)
+    points = (TimingPoint(0, 500, True), TimingPoint(0, -50, False))
+    osu = replace(osu_file(s, version=version), timing_points=points)
+
+    assert slider_timeline(osu, s).parts == pytest.approx([*ticks, 1964])
+
+
+@pytest.mark.parametrize(
+    ("time_ms", "x"),
+    [(900, 100), (1000, 100), (1250, 170), (1500, 240), (1750, 170), (2000, 100), (2500, 100)],
+)
+def test_the_ball_goes_there_and_back(time_ms: int, x: float) -> None:
+    line = slider_timeline(osu_file(slider(140, 2)), slider(140, 2))
+
+    assert line.ball(time_ms) == pytest.approx((x, 100))
+
+
+def test_hr_flips_the_ball_then_its_stack_moves_it() -> None:
+    line = slider_timeline(osu_file(slider()), slider(), offset=24, flip_y=True, shift=-4)
+
+    assert line.start_ms == 1024
+    assert line.ball(1024) == pytest.approx((96, 384 - 100 - 4))
+
+
+# ---------- stable's sliders ----------
+
+
+def follow(start: int, end: int, off: float = 0.0, key: int = M1) -> list[Frame]:
+    """Holding a key on the 280 px slider's ball, `off` px below it, letting go at `end`."""
+    frames = [Frame(t, P[0] + 0.28 * max(t - 1000, 0), P[1] + off, key)
+              for t in range(start, end, 10)]  # fmt: skip
+    return [*frames, Frame(end, P[0] + 0.28 * max(end - 1000, 0), P[1] + off, 0)]
+
+
+@pytest.mark.parametrize(
+    ("frames", "result"),
+    [
+        (follow(1000, 2000), "300"),  # the head, the tick and the end
+        (follow(1000, 1970), "300"),  # edge: let go after the early end check
+        (follow(1000, 1960), "100"),  # edge: before it: 2 of 3
+        (follow(1000, 1400), "50"),  # only the head: 1 of 3
+        (follow(1200, 2000), "100"),  # the head never hit, the rest followed
+        (follow(1600, 2000), "50"),  # only the end
+        ([], "miss"),
+        (follow(1090, 2000), "300"),  # the head 90 ms late: its timing isn't judged
+        (follow(1000, 2000, key=SMOKE), "miss"),  # smoke isn't holding
+    ],
+)  # fmt: skip
+def test_stable_judges_how_much_was_followed(frames: list[Frame], result: str) -> None:
+    [j] = run(osu_file(slider()), frames, stable=True)
+
+    assert (j.kind, j.result) == ("slider", result)
+
+
+def test_lazer_judges_the_head_alone() -> None:
+    osu = osu_file(slider())
+
+    assert results(run(osu, tap(1000))) == ["300"]  # not followed at all
+    assert results(run(osu, follow(1090, 2000))) == ["50"]
+
+
+def test_a_stable_slider_keeps_its_heads_timing() -> None:
+    # UR counts slider heads, whatever the slider's own result.
+    [j] = run(osu_file(slider()), follow(1030, 2000), stable=True)
+    assert (j.hit_ms, j.error_ms) == (1030, 30)
+
+    [j] = run(osu_file(slider()), follow(1200, 2000), stable=True)
+    assert (j.hit_ms, j.error_ms) == (None, None)
+
+
+RADIUS = 36.495
+
+
+@pytest.mark.parametrize(
+    ("near_first", "off", "followed"),
+    [
+        (True, 2.39 * RADIUS, 2),  # once following, 2.4 radii is close enough
+        (True, 2.41 * RADIUS, 0),
+        (False, 0.99 * RADIUS, 2),
+        (False, 1.01 * RADIUS, 0),  # to start, the cursor must be on the ball
+    ],
+)
+def test_the_follow_circle(near_first: bool, off: float, followed: int) -> None:
+    frames = follow(1000, 2000, off)
+    if near_first:
+        frames[0] = Frame(1000, *P, M1)
+    line = slider_timeline(osu_file(slider()), slider())
+
+    assert sum(followed_parts(frames, [f.time_ms for f in frames], line, RADIUS)) == followed
+
+
+def end_followed(*frames: Frame) -> bool:
+    """Whether a slider's only part, its end check, was followed. It's due at 1464.29, so
+    osu! checks it at 1465."""
+    s = slider(140.08)
+    line = slider_timeline(osu_file(s), s)
+    assert line.parts == pytest.approx([1464.29], abs=0.01)
+    return followed_parts(frames, [f.time_ms for f in frames], line, RADIUS) == [True]
+
+
+def on_ball(time_ms: int, key: int = M1, off: float = 0.0) -> Frame:
+    return Frame(time_ms, P[0] + 0.28 * (time_ms - 1000), P[1] + off, key)
+
+
+@pytest.mark.parametrize(
+    ("change_ms", "released", "pressed"),
+    [
+        (1464, False, True),  # changed before the check
+        (1465, False, False),  # edge: in the ms osu! checks it: needs the key before and then
+        (1466, True, False),  # after it
+    ],
+)
+def test_the_key_is_held_before_and_at_the_check(
+    change_ms: int, released: bool, pressed: bool
+) -> None:
+    # Both from real replays: a key let go 0.4 ms after the check's time wasn't following,
+    # nor was one pressed 0.8 ms after it.
+    last = on_ball(1480)
+    assert end_followed(on_ball(1000), on_ball(1450), on_ball(change_ms, 0)) is released
+    assert end_followed(on_ball(1000, 0), on_ball(1450, 0), on_ball(change_ms), last) is pressed
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "followed"),
+    [
+        (2.0, 2.7, True),  # 2.33 radii away at the check, between the two frames
+        (2.1, 2.8, False),  # 2.43: gone by then, though the frame before was near enough
+    ],
+)
+def test_the_cursor_moves_between_frames(before: float, after: float, followed: bool) -> None:
+    # The check (1464.29) is 48% of the way from the frame at 1456 to the one at 1473.
+    frames = (on_ball(1000), on_ball(1456, M1, before * RADIUS), on_ball(1473, M1, after * RADIUS))
+
+    assert end_followed(*frames) is followed
+
+
+@pytest.mark.parametrize(
+    ("head", "followed", "parts", "result"),
+    [
+        (True, 3, 3, "300"),
+        (True, 1, 3, "100"),  # edge: exactly half
+        (True, 1, 4, "50"),  # edge: 2 of 5
+        (False, 3, 3, "100"),
+        (False, 1, 3, "50"),
+        (False, 0, 3, "miss"),
+        (True, 0, 1, "100"),
+    ],
+)
+def test_stable_slider_result(head: bool, followed: int, parts: int, result: str) -> None:
+    assert stable_slider_result(head, followed, parts) == result
+
+
+# ---------- stable's note lock ----------
+
+
+def test_stable_locks_until_the_earlier_note_is_judged() -> None:
+    # P's time has come and gone, but it's still waiting: lazer hits Q and misses P,
+    # stable shakes. Once P has run out (1099.5), Q can be hit.
+    osu = osu_file(obj(1000, P), obj(1050, Q))
+
+    assert results(run(osu, tap(1010, Q))) == ["miss", "100"]
+    assert results(run(osu, tap(1010, Q), stable=True)) == ["miss", "miss"]
+    js = run(osu, tap(1010, Q), tap(1105, Q), stable=True)
+    assert [(j.result, j.forced) for j in js] == [("miss", False), ("100", False)]
+
+
+@pytest.mark.parametrize(
+    ("press_ms", "hit"),
+    [
+        (1100, False),  # P's window (99.5 ms) is over, but stable hasn't missed it yet
+        (1101, False),
+        (1102, True),
+    ],
+)
+def test_a_note_just_run_out_still_locks_in_stable(press_ms: int, hit: bool) -> None:
+    # From real replays: presses 0.5 and 1.5 ms after a circle ran out didn't count; the
+    # next closest, 3.5 ms after, did.
+    osu = osu_file(obj(1000, P), obj(1100, Q))
+
+    assert (run(osu, tap(press_ms, Q), stable=True)[1].result == "300") is hit
+    # lazer has missed P by then: by time, not by the press on Q.
+    p, q = run(osu, tap(press_ms, Q))
+    assert (p.result, p.forced, q.result) == ("miss", False, "300")
+
+
+@pytest.mark.parametrize(
+    ("note_ms", "press_ms", "hit"),
+    [
+        (1510, 1480, False),  # the slider is still going (it ends at 1500)
+        (1510, 1500, True),
+        (1503, 1480, True),  # edge: within 3 ms of its end, it doesn't lock
+        (1504, 1480, False),
+    ],
+)
+def test_a_running_slider_locks_the_next_note_in_stable(
+    note_ms: int, press_ms: int, hit: bool
+) -> None:
+    osu = osu_file(slider(140), obj(note_ms, Q))
+
+    js = run(osu, tap(1000), tap(press_ms, Q), stable=True)
+
+    assert (js[1].result != "miss") is hit
+    assert run(osu, tap(1000), tap(press_ms, Q))[1].result != "miss"  # never in lazer
+
+
+# ---------- Spinners ----------
+
+
+def spin(turns: float, start: int = 2000, ms: int = 2000, key: int = M1) -> list[Frame]:
+    """Spinning steadily for the whole spinner, a frame every 10 ms."""
+    frames = [Frame(start + t, 256 + 80 * math.cos(2 * math.pi * turns * t / ms),
+                    192 + 80 * math.sin(2 * math.pi * turns * t / ms), key)
+              for t in range(0, ms + 1, 10)]  # fmt: skip
+    return [*frames, Frame(start + ms + 10, 256, 192, 0)]
+
+
+SPINNER = HitObject("spinner", 256, 192, 2000, False, end_time_ms=4000)  # OD 10: 7 turns
+
+
+@pytest.mark.parametrize("stable", [False, True], ids=["lazer", "stable"])
+@pytest.mark.parametrize(
+    ("frames", "result"),
+    [
+        (spin(7.1), "300"),
+        (spin(-7.1), "300"),  # either way round
+        (spin(6.5), "100"),
+        (spin(5.5), "50"),
+        (spin(5), "miss"),
+        ([], "miss"),
+        (spin(7.1, key=0), "miss"),  # no key held
+        (spin(7.1, start=0), "miss"),  # edge: before the spinner
+    ],
+)  # fmt: skip
+def test_spinners(frames: list[Frame], result: str, stable: bool) -> None:
+    [j] = run(osu_file(SPINNER), frames, stable=stable)
+
+    assert j == Judgement(0, "spinner", 2000, j.result)  # no press, no timing
+    assert j.result == result
+
+
+def test_spinning_counts_up_to_477_turns_a_minute() -> None:
+    # 2 s at 477 rpm is 15.9 turns, however fast the cursor goes (20 turns here).
+    frames = spin(20)
+
+    assert rotations(frames, [f.time_ms for f in frames], 2000, 4000) == pytest.approx(15.9)
+
+
+@pytest.mark.parametrize(
+    ("od", "ms", "turns"),
+    [(0, 2000, 3), (5, 2000, 5), (10, 2000, 7), (10, 100, 0)],  # 7.5 turns: 7 whole ones
+)
+def test_spins_required(od: float, ms: float, turns: int) -> None:
+    assert spins_required(od, ms) == turns
+
+
+@pytest.mark.parametrize(
+    ("spun", "required", "result"),
+    [
+        (10, 10, "300"), (9.1, 10, "100"), (9, 10, "50"), (7.6, 10, "50"), (7.5, 10, "miss"),
+        (0, 0, "300"),  # edge: too short to ask for any
+    ],
+)  # fmt: skip
+def test_spinner_result(spun: float, required: int, result: str) -> None:
+    assert spinner_result(spun, required) == result
+
+
+def test_judgements_come_in_map_order() -> None:
+    js = run(osu_file(obj(1000), SPINNER, obj(5000)), tap(1000), spin(7.1), tap(5000))
+
+    assert [(j.idx, j.kind, j.result) for j in js] == [
+        (0, "circle", "300"), (1, "spinner", "300"), (2, "circle", "300")]  # fmt: skip

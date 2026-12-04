@@ -34,7 +34,7 @@ class NotePoint:
     idx: int  # the note's place in the map
     time_ms: int  # when it should be hit (song time: the map's clock, for a time axis)
     result: str  # "300", "100", "50" or "miss"
-    error_ms: float | None  # real time; negative is early; None if never pressed
+    error_ms: float | None  # real time; negative is early; None if (its head was) never pressed
     aim_error_px: float | None
     x: float  # as the player saw it (flipped with HR)
     y: float
@@ -73,14 +73,17 @@ def song_rate(mods: list[str]) -> float:
 
 
 async def note_points(session: AsyncSession, replay: Replay) -> list[NotePoint]:
-    """Each judged note of an analyzed replay, in map order, with its map position."""
+    """Each judged note of an analyzed replay, in map order, with its map position.
+
+    Spinners are left out: they have no press to time and no place to aim at.
+    """
     stmt = (
         select(ReplayHit, BeatmapObject)
         .join(
             BeatmapObject,
             (BeatmapObject.beatmap_id == replay.beatmap_id) & (BeatmapObject.idx == ReplayHit.idx),
         )
-        .where(ReplayHit.replay_id == replay.id)
+        .where(ReplayHit.replay_id == replay.id, BeatmapObject.kind != "spinner")
         .order_by(ReplayHit.idx)
     )
     rate = song_rate(replay.mods)

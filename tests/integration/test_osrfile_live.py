@@ -106,7 +106,7 @@ async def test_a_real_replay_fits_its_map(
         assert beatmap.id == int(named[1]), "the checksum names the map in the file name"
     assert beatmap.mode == "osu"
     map_path = await store.get(beatmap.id, replay.beatmap_checksum)
-    osu_file = parse_osu(await asyncio.to_thread(map_path.read_text))
+    osu_file = parse_osu(await asyncio.to_thread(map_path.read_text, encoding="utf-8"))
     objects = osu_file.hit_objects
 
     # Every judged object is a 300, 100, 50 or miss; a failed play judges fewer.

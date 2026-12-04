@@ -40,12 +40,17 @@ class HitObject:
     end_time_ms: int | None = None
 
 
+DEFAULT_STACK_LENIENCY = 0.7  # osu!'s, for a map that doesn't say
+
+
 @dataclass(frozen=True)
 class OsuFile:
     format_version: int
     difficulty: Difficulty
     timing_points: tuple[TimingPoint, ...]
     hit_objects: tuple[HitObject, ...]
+    # How close in time notes at one spot must be to stack (a share of the approach time).
+    stack_leniency: float = DEFAULT_STACK_LENIENCY
 
 
 CIRCLE, SLIDER, NEW_COMBO, SPINNER = 1, 2, 4, 8
@@ -68,6 +73,7 @@ def parse_osu(text: str) -> OsuFile:
         raise OsuFileError(f"bad format version: {first!r}") from None
 
     section = ""
+    stack_leniency = DEFAULT_STACK_LENIENCY
     difficulty: dict[str, str] = {}
     timing_points: list[TimingPoint] = []
     hit_objects: list[HitObject] = []
@@ -84,17 +90,23 @@ def parse_osu(text: str) -> OsuFile:
             key, _, value = line.partition(":")
             # .strip(): map 75 writes "SliderMultiplier: 1.4", with a space
             difficulty[key.strip()] = value.strip()
+        elif section == "General" and line.startswith("StackLeniency"):
+            try:
+                stack_leniency = float(line.partition(":")[2])
+            except ValueError:
+                raise OsuFileError(f"line {line_no}: bad StackLeniency {line!r}") from None
         elif section == "TimingPoints":
             timing_points.append(_timing_point(line, line_no))
         elif section == "HitObjects":
             hit_objects.append(_hit_object(line, line_no))
-        # Other sections (General, Metadata, Events, Colours, ...) aren't needed.
+        # Other sections and keys (Metadata, Events, Colours, ...) aren't needed.
 
     return OsuFile(
         format_version=format_version,
         difficulty=_difficulty(difficulty),
         timing_points=tuple(timing_points),
         hit_objects=tuple(hit_objects),
+        stack_leniency=stack_leniency,
     )
 
 
