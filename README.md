@@ -192,6 +192,40 @@ What the first run shows (10 qwen3:8b reports, 26 templates, 5 graded by hand):
   a rough signal; the automatic checks are what to rely on. Five reports is a small
   sample, and the cases are mostly top players.
 
+### Miss model
+
+How likely a player is to miss each note, learned from their analyzed replays
+([`src/osu_coach/miss/`](src/osu_coach/miss)):
+
+```bash
+uv run python -m osu_coach.miss              # who has analyzed replays, and how many
+uv run python -m osu_coach.miss kingred139   # train, measure, write evals/MISS_MODEL.md
+```
+
+- **What it predicts:** whether the press missed the note (never hit, or outside the 50
+  window), the same for circles and slider heads. osu!'s own result would teach it mostly
+  that sliders are easy, since stable forgives them. A second target, weaker: a press
+  outside the 300 window.
+- **What it knows:** 16 things about a note, all known before it's played: the distance
+  from where the last note ended (a slider's end, not its head) and the time to get there,
+  the angle, runs of quick notes, the next note, BPM, approach time, hit window, circle
+  size, and how far into the map it is. Times are real time and distances in circle
+  diameters, so mods don't change what they mean. The player's skills aren't used: with one
+  player they're the same for every note.
+- **How it's measured:** each map is predicted by a model trained on the other maps, as
+  notes of one map are too alike to split. It's compared with the player's average and a
+  logistic model, and ranges come from drawing the maps again.
+
+On 20 replays of one player (no mods, 20 maps, 6,460 notes, 113 missed), XGBoost's AUC for
+missed notes is 0.76 (95% range 0.71 to 0.82), 0.74 without the place in the map, and the
+logistic model's 0.72; its chances are close to what happened (the riskiest fifth: 4.6%
+predicted, 5.2% missed). With the outcomes shuffled within each map it falls to 0.48, as it
+should. Timing is barely predictable from the map (0.62). It's one player and few misses,
+and the model's settings were picked looking at these same replays:
+[`evals/MISS_MODEL.md`](evals/MISS_MODEL.md).
+
+XGBoost and scikit-learn are dev dependencies: the app's image doesn't have them.
+
 ### Frontend
 
 React + TypeScript, built with Vite, in [`frontend/`](frontend). With the API running
@@ -238,7 +272,7 @@ endpoint), the evals that need no model (`check` and `recheck`), and the product
 On Windows, async database code needs a selector event loop (psycopg can't use the
 default one); `tests/conftest.py` sets it for the tests, and the worker task sets it too.
 
-**Unit tests** ([`tests/unit/`](tests/unit), 1557 tests): call the code directly with nothing
+**Unit tests** ([`tests/unit/`](tests/unit), 1593 tests): call the code directly with nothing
 running. `respx` fakes the osu! token endpoint (and blocks any unmocked request),
 `fakeredis` stands in for Redis, and the rate limiter gets a fake clock, so a 60 s window
 runs instantly.
@@ -621,6 +655,22 @@ would bring back the wait this avoids).
 - The committed `evals/REPORT.md` matches one rebuilt from the committed results on the
   day it says it was built, so a result can't change without the report
 
+*Miss model features* (19), worked out by hand on a small map: the distance and time from a
+slider's end; NaN where there's nothing to measure (the first note, the last, either side of
+a spinner); runs of quick notes; the angle and place in the map; real time with DT; the
+map's difficulty; a note that starts before the last slider ended; each feature in its
+column. A press against the 300 and 50 windows at their edges, far too early, and never.
+
+*Miss model* (17), on made-up notes whose misses follow a known rule:
+- Each map is predicted from the others only (a spy model records what it was trained on),
+  also when the others have no misses to learn from
+- A rule in the notes is found (AUC over 0.8, chances near what happened), random misses
+  aren't, and "patterns only" can't see a rule about the place in the map
+- The AUC by hand, the range drawn by whole maps and the same each time, calibration from
+  the safest notes to the riskiest, undefined features accepted
+- The report; the command writing it with LF, listing players, and refusing without
+  touching an earlier report: no replays, 4 maps (5 are enough), misses on one map only
+
 *The production stack's files* (38), read without Docker:
 - What faces the internet: only Caddy publishes ports (80, 443 and 443/udp); the dev
   ports of Postgres, Redis and the API are reset, not added to (`ports: []` without
@@ -766,7 +816,7 @@ statements are compiled to Postgres SQL:
 - The response has exactly the profile's fields, with the time in UTC; a username, a
   decimal or no id at all isn't an osu! id (`422`, `404`); the endpoint is documented
 
-**Integration tests** ([`tests/integration/`](tests/integration), 402 tests with the 23
+**Integration tests** ([`tests/integration/`](tests/integration), 405 tests with the 23
 replays in `data/replays/`, 4 each): use real
 Redis, real time, real processes, and the real osu! API with the credentials in `.env`.
 They skip with the reason if Redis isn't running (`docker compose up -d redis`) or the
@@ -1033,6 +1083,11 @@ in order, 1 to 5 with a reason, or says why it couldn't (about 2 minutes).
 as in CI): `qwen3:8b` (or `OLLAMA_TEST_MODEL`) writes a report on hand-written facts in
 about 3 minutes on a laptop CPU: the facts are code's, and either every number in its
 words is a fact or it fell back to the template saying why.
+
+*Miss model data* (3, Postgres; also run in CI): a player's analyzed replays in any letter
+case, not someone else's or ones still waiting; a row per circle and slider head with its
+own features under its replay's mods, and what the press did; the map's file asked for by
+the replay's checksum; none for an unknown player; who has replays, the most first.
 
 *Eval cases* (6, Postgres with pgvector; also run in CI), on the recommender tests'
 hand-made world: a player's case (their facts, and 10 practice maps for their weakest
@@ -1455,6 +1510,13 @@ Both suites were checked against deliberately broken code:
   UTF-8. One first got through (a hand grade missing a criterion; a test was added), and
   one wasn't a break: a guard for a missing folder did nothing (`glob` finds nothing
   there), so it was removed
+- The miss model (33 breaks): distances from slider heads or spinners, free time from the
+  last start, song time instead of real time, runs not starting over, spinners with
+  features, misses at the wrong window; training on the map held out or averaging it in,
+  ranges over notes instead of maps or changing each time, calibration out of order or of
+  the wrong model, "patterns only" knowing the place; too few maps or misses accepted; the
+  wrong player's, waiting or wrong-version replays, mods ignored. One first got through
+  (runs not starting over; a test was added)
 - The eval report (13 breaks): judgement names matched inside numbers or not removed, a
   refused answer not kept, `recheck` never finding a difference or missing a check added,
   passing with nothing saved, judged-only folders as writers, lowest grades not capped or
@@ -1514,6 +1576,8 @@ src/osu_coach/
                note lock, sliders followed, spinners
   slider_path.py  where a slider's ball is: osu!'s four curve types, cut to length
   stacking.py  notes at one spot, drawn a little apart (and hit where they're drawn)
+  miss/        the miss model: note features (features.py), a player's data (data.py),
+               training and held-out scores (model.py), its report, the command
   analysis.py  analyze a stored replay: judge it, store UR, timing bias, aim, hit by hit
   charts.py    the data behind a replay's charts: each note's timing, aim, place; cursor grid
   attributes.py  osu!'s aim/speed difficulty for each played map and mods (fetch_attributes)
@@ -1543,6 +1607,7 @@ evals/cases/   the eval cases, one player each, as JSON
 evals/results/ saved reports and judgements, one folder per writer
 evals/hand_grades/ grades given by hand, one folder per writer
 evals/REPORT.md    the eval results, built from the two above
+evals/MISS_MODEL.md  how well the miss model predicts, on maps it hasn't seen
 frontend/      React + TypeScript (Vite): src/api.ts calls the API, src/types.ts its responses,
                src/pages/ the pages (home, player, upload, replay), src/components/ the
                parts they share; Dockerfile and Caddyfile: the production web server

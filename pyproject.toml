@@ -31,6 +31,8 @@ dev = [
     "fakeredis>=2.40.0",
     "pyyaml>=6.0.3",
     "types-pyyaml>=6.0.12.20261122",
+    "xgboost-cpu>=3.4.1",
+    "scikit-learn>=1.9.1",
 ]
 
 [build-system]
@@ -55,7 +57,7 @@ plugins = ["pydantic.mypy"]
 files = ["src", "tests", "migrations"]
 
 [[tool.mypy.overrides]]
-module = ["celery.*", "kombu.*"]
+module = ["celery.*", "kombu.*", "sklearn.*", "xgboost.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
