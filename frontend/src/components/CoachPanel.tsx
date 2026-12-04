@@ -19,6 +19,8 @@ function coachError(error: unknown): string {
     return "The coach needs this player's skills first: they're still being scored. Try again in a few minutes."
   }
   if (error instanceof ApiError && error.status === 404) return 'There is no such player to coach.'
+  // 429: the API's own words, with when to try again ("try again in 12 minutes").
+  if (error instanceof ApiError && error.status === 429) return `${error.message}.`
   return "The coach couldn't write a report. Try again."
 }
 

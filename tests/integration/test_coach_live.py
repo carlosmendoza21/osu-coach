@@ -13,6 +13,7 @@ from typing import Any
 
 import httpx
 import pytest
+from fakeredis import FakeAsyncRedis
 from sqlalchemy import Engine, text
 from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import (
@@ -24,10 +25,13 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.pool import NullPool
 
 from osu_coach.api.coach import get_llm_factory
+from osu_coach.api.limits import REPORT_WINDOW_S, get_redis, get_report_limiter, report_key
 from osu_coach.coach import gather_facts, replay_facts, template_report
+from osu_coach.config import Settings, get_settings
 from osu_coach.db import get_session
 from osu_coach.llm import LLMClient, LLMError, Message, Reply, Tool, ToolCall
 from osu_coach.main import create_app
+from osu_coach.osu.ratelimiter import RateLimiter
 from tests.support import ALL_TABLES
 
 pytestmark = pytest.mark.integration
@@ -225,9 +229,11 @@ async def call(
     path: str,
     llm: LLMClient | None = None,
     headers: dict[str, str] | None = None,
+    limit: RateLimiter | None = None,
 ) -> httpx.Response:
-    """A request to the app over this database. The model is always set here (none by
-    default): a COACH_LLM in a developer's .env must not reach these tests."""
+    """A request to the app over this database. The model and the report limit are
+    always set here (none by default): a COACH_LLM or REPORTS_PER_HOUR in a developer's
+    .env must not reach these tests."""
     app = create_app()
 
     async def session() -> AsyncIterator[AsyncSession]:
@@ -236,6 +242,7 @@ async def call(
 
     app.dependency_overrides[get_session] = session
     app.dependency_overrides[get_llm_factory] = lambda: lambda http: llm
+    app.dependency_overrides[get_report_limiter] = lambda: limit
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         return await client.request(method, path, headers=headers)
@@ -433,6 +440,100 @@ async def test_errors_before_the_stream_are_plain(db: AsyncEngine, path: str, st
     assert resp.status_code == status
     assert resp.headers["content-type"].startswith("application/json")
     assert "detail" in resp.json()
+
+
+# ---------- The report limit ----------
+
+
+class Clock:
+    def __init__(self) -> None:
+        self.now = 1_000.0
+
+    def time(self) -> float:
+        return self.now
+
+
+def limiter(redis: FakeAsyncRedis, per_hour: int, clock: Clock | None = None,
+            who: str = "203.0.113.7") -> RateLimiter:  # fmt: skip
+    return RateLimiter(redis, limit=per_hour, window_s=REPORT_WINDOW_S, key=report_key(who),
+                       clock=(clock or Clock()).time)  # fmt: skip
+
+
+async def test_reports_past_the_limit_are_refused(db: AsyncEngine) -> None:
+    limit = limiter(FakeAsyncRedis(), 2)
+
+    first = [(await call(db, "POST", "/players/2/report", limit=limit)).status_code
+             for _ in range(2)]  # fmt: skip
+    refused = await call(db, "POST", "/players/2/report", limit=limit)
+
+    assert first == [200, 200]
+    assert refused.status_code == 429
+    assert refused.headers["retry-after"] == "3600"  # the first one leaves the window then
+    assert refused.json() == {"detail": "2 reports an hour at most: try again in 60 minutes"}
+
+
+async def test_a_refused_stream_is_a_plain_error(db: AsyncEngine) -> None:
+    limit = limiter(FakeAsyncRedis(), 1)
+    await call(db, "POST", "/players/2/report", limit=limit)
+
+    resp = await call(db, "POST", "/players/2/report", headers=STREAM, limit=limit)
+
+    assert resp.status_code == 429
+    assert resp.headers["content-type"].startswith("application/json")
+
+
+@pytest.mark.parametrize("path", ["/players/999/report", "/players/3/report"],
+                         ids=["unknown-player", "not-scored"])  # fmt: skip
+async def test_errors_dont_use_up_the_limit(db: AsyncEngine, path: str) -> None:
+    # A 404 or a 409 (asked while the skills are scored) writes nothing: not counted.
+    limit = limiter(FakeAsyncRedis(), 1)
+    for _ in range(3):
+        await call(db, "POST", path, limit=limit)
+
+    assert (await call(db, "POST", "/players/2/report", limit=limit)).status_code == 200
+
+
+async def test_the_limit_frees_up_after_an_hour(db: AsyncEngine) -> None:
+    clock = Clock()
+    limit = limiter(FakeAsyncRedis(), 1, clock)
+    assert (await call(db, "POST", "/players/2/report", limit=limit)).status_code == 200
+
+    clock.now += 3599  # edge: a second early
+    early = await call(db, "POST", "/players/2/report", limit=limit)
+    clock.now += 1
+
+    assert early.status_code == 429
+    assert early.headers["retry-after"] == "1"
+    assert early.json()["detail"].endswith("try again in 1 minute")
+    # Refused requests weren't counted: one hour after the first, a report again.
+    assert (await call(db, "POST", "/players/2/report", limit=limit)).status_code == 200
+
+
+async def test_each_visitor_has_their_own_limit(db: AsyncEngine) -> None:
+    # The real dependency: the key from the request's address, on a shared Redis.
+    redis = FakeAsyncRedis()
+    app_limit = Settings(reports_per_hour=1)
+
+    async def ask(client: tuple[str, int]) -> int:
+        app = create_app()
+
+        async def session() -> AsyncIterator[AsyncSession]:
+            async with async_sessionmaker(db)() as s:
+                yield s
+
+        app.dependency_overrides[get_session] = session
+        app.dependency_overrides[get_llm_factory] = lambda: lambda http: None
+        app.dependency_overrides[get_settings] = lambda: app_limit
+        app.dependency_overrides[get_redis] = lambda: redis
+        transport = httpx.ASGITransport(app=app, client=client)
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+            return (await c.post("/players/2/report")).status_code
+
+    assert await ask(("203.0.113.7", 1)) == 200
+    assert await ask(("203.0.113.8", 1)) == 200  # another visitor
+    assert await ask(("203.0.113.7", 2)) == 429  # the first again, from another port
+    assert sorted(await redis.keys("coach:reports:*")) == [
+        b"coach:reports:203.0.113.7", b"coach:reports:203.0.113.8"]  # fmt: skip
 
 
 async def test_json_unless_a_stream_is_asked_for(db: AsyncEngine) -> None:

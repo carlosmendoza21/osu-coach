@@ -162,6 +162,14 @@ def test_every_dev_setting_is_set_in_production(
     assert prod[service]["environment"]["ENV"] == "prod"
 
 
+@pytest.mark.parametrize("service", APP_SERVICES)
+def test_production_limits_reports(service: str, prod: dict[str, Any]) -> None:
+    # Development has no limit (the setting's default is 0); production 5 an hour unless
+    # .env.prod says otherwise.
+    assert prod[service]["environment"]["REPORTS_PER_HOUR"] == "${REPORTS_PER_HOUR:-5}"
+    assert "REPORTS_PER_HOUR=" in ENV_EXAMPLE.read_text(encoding="utf-8")
+
+
 def test_the_example_lists_every_required_setting() -> None:
     required = {v for v, rest in env_vars(PROD.read_text(encoding="utf-8")).items()
                 if rest.startswith(":?")}  # fmt: skip

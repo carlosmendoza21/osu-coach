@@ -176,6 +176,35 @@ def test_a_report_streams_through_caddy(site: httpx.Client) -> None:
     assert events[-1]["report"]["player_id"] == int(player)
 
 
+def clear_report_counts() -> None:
+    clear = "redis-cli --scan --pattern 'coach:reports:*' | xargs -r redis-cli del"
+    r = compose("exec", "-T", "redis", "sh", "-c", clear)
+    if r.returncode != 0:
+        pytest.skip(f"can't reach the Compose project {PROJECT!r}'s Redis: {r.stderr.strip()}")
+
+
+def test_reports_are_limited_per_visitor(site: httpx.Client) -> None:
+    # Runs last of the report tests here: it uses up this machine's reports, then gives
+    # them back.
+    player = os.environ.get("PROD_COACH_PLAYER")
+    if not player:
+        pytest.skip("set PROD_COACH_PLAYER to a scored player's osu! id (7562902: mrekk)")
+    clear_report_counts()
+    try:
+        codes = [site.post(f"/api/players/{player}/report").status_code for _ in range(6)]
+        # A made-up address for the visitor: Caddy replaces it with the real one.
+        spoofed = site.post(f"/api/players/{player}/report",
+                            headers={"x-forwarded-for": "198.51.100.1"})  # fmt: skip
+        refused = site.post(f"/api/players/{player}/report")
+    finally:
+        clear_report_counts()
+
+    assert codes == [200] * 5 + [429]  # 5 an hour, unless REPORTS_PER_HOUR says otherwise
+    assert spoofed.status_code == 429
+    assert refused.headers["retry-after"].isdigit()
+    assert refused.json()["detail"].startswith("5 reports an hour at most: try again in ")
+
+
 # ---------- What Docker exposes ----------
 
 

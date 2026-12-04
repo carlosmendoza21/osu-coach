@@ -224,6 +224,20 @@ describe('errors', () => {
     expect(button()).toHaveTextContent('Coach me again')
   })
 
+  test('too many reports: the API says when to try again', async () => {
+    answer = () =>
+      Response.json(
+        { detail: '5 reports an hour at most: try again in 12 minutes' },
+        { status: 429, headers: { 'Retry-After': '700' } },
+      )
+    await coach()
+
+    expect(within(section()).getByRole('alert')).toHaveTextContent(
+      /^5 reports an hour at most: try again in 12 minutes\.$/,
+    )
+    expect(button()).toHaveTextContent('Coach me again')
+  })
+
   test('no answer at all is explained', async () => {
     answer = () => {
       throw new TypeError('Failed to fetch')

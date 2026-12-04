@@ -48,7 +48,9 @@ docker compose up --build
   of the facts; otherwise, or if it fails, the template report is sent with
   `fallback_reason` saying why. `"source"` says which (`"llm"` or `"template"`), `model`
   who wrote it and `tools_used` what it looked up. `409` before the player is scored,
-  `404` for an unknown player. Asked for with `Accept: text/event-stream`, it streams
+  `404` for an unknown player. With `REPORTS_PER_HOUR` set (production: 5), each visitor
+  (IP address) gets that many reports an hour; past it, `429` with `Retry-After` and
+  when to try again. Only written reports count, not a `404` or `409`. Asked for with `Accept: text/event-stream`, it streams
   instead (server-sent events): a `step` event for each thing the coach does ("Looking
   up your skills"), then the `report` (or an `error`), so a page can show a report that
   takes minutes being written
@@ -83,6 +85,10 @@ database instead of the dev one (whose password is `osu`):
 - The app's pages are always checked again (`no-cache`), so a deploy shows at once;
   built files have hashed names and are cached for a year; a missing one is a `404`
 - Bodies over 5 MB stop at Caddy; the API refuses replays over 4 MB itself
+- "Coach me" is limited per visitor (`REPORTS_PER_HOUR`, 5 by default); the API sees each
+  visitor's address as Caddy passes it on, and a made-up `X-Forwarded-For` doesn't
+  change it (Caddy replaces it). Reports come from templates (`COACH_LLM` empty): no
+  model to run or pay for
 - API docs at `/api/docs`; HSTS, `nosniff`, no framing; everything restarts on failure
 
 ## Develop
@@ -232,7 +238,7 @@ endpoint), the evals that need no model (`check` and `recheck`), and the product
 On Windows, async database code needs a selector event loop (psycopg can't use the
 default one); `tests/conftest.py` sets it for the tests, and the worker task sets it too.
 
-**Unit tests** ([`tests/unit/`](tests/unit), 1404 tests): call the code directly with nothing
+**Unit tests** ([`tests/unit/`](tests/unit), 1421 tests): call the code directly with nothing
 running. `respx` fakes the osu! token endpoint (and blocks any unmocked request),
 `fakeredis` stands in for Redis, and the rate limiter gets a fake clock, so a 60 s window
 runs instantly.
@@ -588,7 +594,7 @@ would bring back the wait this avoids).
 - The committed `evals/REPORT.md` matches one rebuilt from the committed results on the
   day it says it was built, so a result can't change without the report
 
-*The production stack's files* (34), read without Docker:
+*The production stack's files* (38), read without Docker:
 - What faces the internet: only Caddy publishes ports (80, 443 and 443/udp); the dev
   ports of Postgres, Redis and the API are reset, not added to (`ports: []` without
   `!reset` would keep them); the API trusts forwarded headers only because nothing but
@@ -604,6 +610,16 @@ would bring back the wait this avoids).
 - The parts agree: Caddy strips `/api` as Vite's proxy does and the API's root path is
   `/api`; Caddy serves the folder the build is copied to; pages fall back to the app but
   assets don't; errors are never cached; Caddy's upload limit is above the API's
+- The report limit: 5 an hour in production unless `.env.prod` says otherwise, listed
+  in the example
+
+*The report limit* (13):
+- The message: minutes rounded up ("61 s" is 2 minutes), never "0 minutes", "1 minute"
+  and "1 report" singular
+- A visitor is their IP address (IPv6 as it is); no address is one visitor, not let
+  through; each has their own Redis key, whatever their port
+- No limit at 0 (or below), the default for development; otherwise this visitor's
+  limit, an hour's window, on the Redis given
 
 *LLM coaching report* (49), with a fake model that replays scripted answers:
 - The four tools, by the brief's names: the skill profile with every skill's evidence,
@@ -723,7 +739,7 @@ statements are compiled to Postgres SQL:
 - The response has exactly the profile's fields, with the time in UTC; a username, a
   decimal or no id at all isn't an osu! id (`422`, `404`); the endpoint is documented
 
-**Integration tests** ([`tests/integration/`](tests/integration), 315 tests): use real
+**Integration tests** ([`tests/integration/`](tests/integration), 322 tests): use real
 Redis, real time, real processes, and the real osu! API with the credentials in `.env`.
 They skip with the reason if Redis isn't running (`docker compose up -d redis`) or the
 credentials are missing, and clean up their Redis keys even if a check fails.
@@ -954,7 +970,7 @@ maps written in by hand:
   skill and comfort level; `404` for an unknown player, `409` before scoring, `422` for
   a non-number, and an empty list for a player scored before recommendations existed
 
-*Coaching facts and report* (22, Postgres; also run in CI): a player's replays matched by
+*Coaching facts and report* (28, Postgres; also run in CI): a player's replays matched by
 name in any letter case, only analyzed ones, not someone else's: their count, mean UR,
 notes per pattern and miss rate per pattern from the stored results; none without
 replays; no UR when none was measured. A player's facts: their username, scores, plays
@@ -969,7 +985,13 @@ is one `report` event, uncached and unbuffered (`no-cache`, `X-Accel-Buffering: 
 a model's steps come first, in order, and the report last; a model that fails still
 streams the template with the reason; an unexpected failure is an `error` event rather
 than a cut-off; a `404` or `409` is known before streaming, so it's a plain JSON error;
-and without asking for a stream, it's JSON as before.
+and without asking for a stream, it's JSON as before. The report limit: past it a `429`
+with `Retry-After` (3600 s for the first refusal) and the message, as plain JSON for a
+stream too; a `404` or `409` never uses it up; a second before the hour is up still
+refused (`Retry-After: 1`), and a report again on the hour (refusals weren't counted);
+each visitor counted apart through the real dependency, the same one from another port
+not. The tests set the limit themselves, so a `REPORTS_PER_HOUR` in `.env` can't reach
+them.
 
 *A real judge* (1, needs Ollama with bonsai-2:9b or `OLLAMA_JUDGE_MODEL` pulled; skips
 with the reason otherwise, as in CI): it grades a template report on every criterion,
@@ -1004,20 +1026,22 @@ stored as the task reports it, with recommendations for the weakest skill (as ma
 stored as reported); for an unknown player nothing is fetched and no profile or
 recommendations are made. It writes to the dev database, like the app.
 
-*The production stack* (20, the production stack running; also run in CI; skips with the
+*The production stack* (21, the production stack running; also run in CI; skips with the
 reason otherwise), through Caddy as a visitor reaches it: health over HTTPS and HTTP
 redirected (308, path and query kept); every page (and an unknown one) is the app,
 `no-cache`; a built file cached for a year, a missing one a `404` with `no-store` (it was
 the app's page, kept for a year, before these tests); public files served; security
 headers and no `Server`; gzip; the API only under `/api`, its docs working there; a body
 over 5 MB stopped by Caddy and one of 4.5 MB refused by the API with its own message; a
-report streamed through Caddy (with `PROD_COACH_PLAYER` set). In Docker: only Caddy
+report streamed through Caddy, and 5 reports then a `429`, still refused with a made-up
+`X-Forwarded-For` (both with `PROD_COACH_PLAYER` set; the counts are cleared before and
+after). In Docker: only Caddy
 published (80 and 443), Redis refusing no password and a wrong one but answering the
 right one, and Postgres refusing the dev password from inside the stack's network.
 
 **Frontend tests** ([`frontend/`](frontend), Vitest; also run in CI):
 
-*Unit* (346, `npm test`), with `fetch` replaced:
+*Unit* (347, `npm test`), with `fetch` replaced:
 - `api.ts`: each call's URL, under the proxied `/api`, with player names escaped (a space,
   a slash or a `?` can't break the path); an upload posts the file as the `file` form
   field, without a hand-set Content-Type (the browser adds multipart's boundary); the JSON
@@ -1078,13 +1102,14 @@ right one, and Postgres refusing the dev password from inside the stack's networ
   (a "★" split between two chunks still decoded whole), a last event without its blank
   line, an empty stream, a `409` or `404` as an `ApiError` with its reason, and the
   signal passed on so it can be cancelled
-- The Coach panel (22, on fake timers, with a stream the test feeds): before, a button
+- The Coach panel (23, on fake timers, with a stream the test feeds): before, a button
   and nothing asked; while it runs, the latest step with the time so far (1:05 after 65
   s), the earlier steps below, the button off; the report: who wrote it (the model, or
   templates and why the model's words weren't used), the summary, each weakness in
   order with its explanation and evidence, the strengths, the plan, and a link to the
   practice maps (none without maps); asking again replaces the report; a `409`, a `404`,
-  a `500`, no answer, an `error` event and a stream that ends early each explained;
+  a `500`, no answer, an `error` event and a stream that ends early each explained, and a
+  `429` shows the API's words with when to try again;
   leaving cancels the request, asking again cancels the last, and no clock is left
   ticking. On the page it sits between the skills and the practice maps (which have the
   id its link goes to), and asks for nothing until the button is pressed
@@ -1399,6 +1424,10 @@ Both suites were checked against deliberately broken code:
   another folder, missing assets falling back to the app, pages or errors cached, an
   upload limit under the API's; on the stack, errors keeping the route's cache header,
   no compression, and the `Server` header sent
+- The report limit (13 breaks): counted before the `404`/`409` checks, no `Retry-After`
+  or one in minutes, minutes rounded down or always plural, streams not limited, a
+  visitor as address and port, one key for everyone, `0` not turning it off, a minute's
+  window, development limited, production not, and the page hiding when to try again
 
 `.gitattributes` marks `.osu` files as binary: git's `\r\n` to `\n` conversion would change
 a map file's MD5 and break the fixtures on other machines.
@@ -1447,6 +1476,7 @@ src/osu_coach/
   replays.py   store an upload (original, Parquet frames, row); fetch the replay's map
   sync.py      save a player and their scores from osu! (upserts, one transaction)
   config.py    settings from env / .env
+  api/limits.py  reports per visitor per hour (REPORTS_PER_HOUR), counted in Redis
   db.py        async SQLAlchemy engine + session dependency
   models.py    the database tables
   worker.py    Celery app and its tasks: osu_sync (on its own queue), fetch_beatmap,

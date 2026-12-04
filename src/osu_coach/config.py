@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     # Where a local Ollama server answers. In Docker, the host machine's is
     # host.docker.internal (docker-compose.yml sets that).
     ollama_url: str = "http://localhost:11434"
+    # Coaching reports one visitor may ask for per hour; 0: no limit (development).
+    reports_per_hour: int = 0
 
 
 @lru_cache
