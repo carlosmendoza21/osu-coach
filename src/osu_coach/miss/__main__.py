@@ -1,7 +1,8 @@
 """Train and measure a player's miss model on their analyzed replays.
 
   python -m osu_coach.miss                 who has analyzed replays, and how many
-  python -m osu_coach.miss kingred139      write evals/MISS_MODEL.md
+  python -m osu_coach.miss kingred139      write evals/MISS_MODEL.md: how well it predicts
+                                           on maps it hasn't seen, and what it looks at
 
 Reads the database (docker compose up -d postgres redis); a map's file is downloaded from
 osu! if it isn't in data/beatmaps yet. The models are in the dev dependencies only: the
@@ -22,6 +23,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from osu_coach.config import get_settings
 from osu_coach.miss.data import ReplayCount, load_dataset, players
+from osu_coach.miss.explain import explain
 from osu_coach.miss.model import Dataset, evaluate
 from osu_coach.miss.report import build_report
 from osu_coach.osu.files import BeatmapFiles
@@ -84,8 +86,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         for s in r.scores:
             shown = "-" if s.auc is None else f"{s.auc:.3f} [{s.low:.2f}-{s.high:.2f}]"
             print(f"  {s.name:22} AUC {shown}  log loss {s.log_loss:.4f}")
+    effects = explain(data, data.missed)
+    print("what raises the chance of a miss, steadily:")
+    for e in effects:
+        if e.steady * 2 > e.models:
+            risk = e.riskiest
+            print(f"  {e.feature:14} x{risk.odds:.2f} at {risk.low:.2f} to {risk.high:.2f}")
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    text = build_report(args.player, data, results, datetime.now(UTC).date())
+    text = build_report(args.player, data, results, datetime.now(UTC).date(), effects)
     args.out.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {args.out}")
     return 0

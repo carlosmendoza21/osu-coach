@@ -224,6 +224,18 @@ should. Timing is barely predictable from the map (0.62). It's one player and fe
 and the model's settings were picked looking at these same replays:
 [`evals/MISS_MODEL.md`](evals/MISS_MODEL.md).
 
+**Why**: the report also says what the model looks at, with SHAP values (XGBoost computes
+them itself). For each note they split the prediction into one part per feature; averaged
+over notes in a range of a feature, a part says how that range moves the odds of a miss.
+Each feature is also checked for steadiness: is it among the 5 that matter most in the
+models trained with one map left out? For kingred139, four are in all 20: little time
+since the last note (66 to 162 ms: odds x1.36), late in the map (the last fifth: x1.64),
+short gaps in beats (a quarter to half a beat: x1.32), and a long jump coming next (2.5 to
+5.8 diameters: x1.26; the note before a jump is left early). This explains the model, not
+the player: late in a map is also where maps get hard. And steady doesn't mean meaningful
+on its own, since the models share most of their notes: the tests show features with
+nothing to do with misses can be steady too, with odds that barely move.
+
 XGBoost and scikit-learn are dev dependencies: the app's image doesn't have them.
 
 ### Frontend
@@ -272,7 +284,7 @@ endpoint), the evals that need no model (`check` and `recheck`), and the product
 On Windows, async database code needs a selector event loop (psycopg can't use the
 default one); `tests/conftest.py` sets it for the tests, and the worker task sets it too.
 
-**Unit tests** ([`tests/unit/`](tests/unit), 1593 tests): call the code directly with nothing
+**Unit tests** ([`tests/unit/`](tests/unit), 1620 tests): call the code directly with nothing
 running. `respx` fakes the osu! token endpoint (and blocks any unmocked request),
 `fakeredis` stands in for Redis, and the rate limiter gets a fake clock, so a 60 s window
 runs instantly.
@@ -670,6 +682,15 @@ column. A press against the 300 and 50 windows at their edges, far too early, an
   the safest notes to the riskiest, undefined features accepted
 - The report; the command writing it with LF, listing players, and refusing without
   touching an earlier report: no replays, 4 maps (5 are enough), misses on one map only
+
+*Miss model explanations* (27), on the same made-up notes: SHAP values that add up to the
+prediction with one base value; the planted rule as the top feature, most important first,
+steady in every model, with fast notes raising the odds and slow ones lowering them (and
+features with nothing to do with misses barely moving them); a model per map left out;
+notes grouped by value in about equal groups, a value shared by a group's worth of notes
+alone (yes or no, mostly zero, a group's worth exactly), every note once, notes without a
+value last; a group's odds as e to its mean SHAP value; ranges written with the unit once;
+the report's "Why" section with the ranges in full for steady features only.
 
 *The production stack's files* (38), read without Docker:
 - What faces the internet: only Caddy publishes ports (80, 443 and 443/udp); the dev
@@ -1517,6 +1538,12 @@ Both suites were checked against deliberately broken code:
   the wrong model, "patterns only" knowing the place; too few maps or misses accepted; the
   wrong player's, waiting or wrong-version replays, mods ignored. One first got through
   (runs not starting over; a test was added)
+- The miss model's explanations (17 breaks): the base value kept as a feature, odds without
+  e or from a sum, common values merged or only rarer ones kept apart, notes without a
+  value dropped, groups out of order or one too few, signed importance, steadiness from the
+  full model, the top 3, least important first, riskiest as safest, the unit twice, missing
+  values as a number, half the models as steady, no counts. One first got through (a
+  value just over a group's worth; a test was added)
 - The eval report (13 breaks): judgement names matched inside numbers or not removed, a
   refused answer not kept, `recheck` never finding a difference or missing a check added,
   passing with nothing saved, judged-only folders as writers, lowest grades not capped or
@@ -1577,7 +1604,8 @@ src/osu_coach/
   slider_path.py  where a slider's ball is: osu!'s four curve types, cut to length
   stacking.py  notes at one spot, drawn a little apart (and hit where they're drawn)
   miss/        the miss model: note features (features.py), a player's data (data.py),
-               training and held-out scores (model.py), its report, the command
+               training and held-out scores (model.py), why it predicts what it does
+               (explain.py), its report, the command
   analysis.py  analyze a stored replay: judge it, store UR, timing bias, aim, hit by hit
   charts.py    the data behind a replay's charts: each note's timing, aim, place; cursor grid
   attributes.py  osu!'s aim/speed difficulty for each played map and mods (fetch_attributes)
