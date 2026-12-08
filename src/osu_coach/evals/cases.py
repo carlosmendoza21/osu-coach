@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from osu_coach.coach import CoachFacts, ReplayFacts, ReportMap, gather_facts
+from osu_coach.miss.reasons import MissModel
 from osu_coach.models import Beatmap, MapVector, Recommendation
 from osu_coach.recommender import hardest_map, played_maps, update_recommendations
 from osu_coach.skills import Play
@@ -56,6 +57,7 @@ class SavedFacts(BaseModel):
     plays: list[SavedPlay]
     replays: SavedReplays | None
     maps: list[ReportMap]
+    miss: MissModel | None = None  # cases saved before miss models have none
 
 
 class PracticeMap(BaseModel):
@@ -118,6 +120,7 @@ def save_facts(facts: CoachFacts) -> SavedFacts:
         if r is None
         else SavedReplays(count=r.count, mean_ur=r.mean_ur, miss_rates=r.miss_rates, notes=r.notes),
         maps=list(facts.maps),
+        miss=facts.miss,
     )
 
 
@@ -146,6 +149,7 @@ def load_facts(saved: SavedFacts) -> CoachFacts:
         if r is None
         else ReplayFacts(count=r.count, mean_ur=r.mean_ur, miss_rates=r.miss_rates, notes=r.notes),
         maps=list(saved.maps),
+        miss=saved.miss,
     )
 
 

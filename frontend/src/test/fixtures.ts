@@ -241,6 +241,7 @@ export function coachReport(changes: Partial<CoachReport> = {}): CoachReport {
     tools_used: ['get_skill_profile'],
     fallback_reason: null,
     rejected_words: null,
+    miss_reasons: [],
     ...changes,
   }
 }

@@ -31,8 +31,13 @@ from osu_coach.config import Settings, get_settings
 from osu_coach.db import get_session
 from osu_coach.llm import LLMClient, LLMError, Message, Reply, Tool, ToolCall
 from osu_coach.main import create_app
+from osu_coach.miss.data import save_model
+from osu_coach.miss.reasons import MissModel, load_model
 from osu_coach.osu.ratelimiter import RateLimiter
+from tests.integration.test_replays_live import rows
 from tests.support import ALL_TABLES
+from tests.unit.test_miss_reasons import effect as miss_effect
+from tests.unit.test_miss_reasons import model as miss_model
 
 pytestmark = pytest.mark.integration
 
@@ -541,3 +546,60 @@ async def test_json_unless_a_stream_is_asked_for(db: AsyncEngine) -> None:
 
     assert resp.headers["content-type"].startswith("application/json")
     assert resp.json()["source"] == "template"
+
+
+# ---------- The miss model's reasons ----------
+
+
+async def save(db: AsyncEngine, player: str, model: MissModel) -> int | None:
+    async with async_sessionmaker(db)() as session:
+        return await save_model(session, player, model)
+
+
+async def test_a_miss_model_is_kept_and_read_back(db: AsyncEngine, engine: Engine) -> None:
+    first = miss_model(miss_effect("gap_ms", 1.36))
+    later = miss_model(miss_effect("progress", 1.64), auc_low=0.6)
+
+    assert await save(db, "PEPPY", first) == 2  # found by name, in any letter case
+    assert await save(db, "peppy", later) == 2  # replaces it
+
+    async with async_sessionmaker(db)() as session:
+        assert await load_model(session, 2) == later
+        assert await load_model(session, 3) is None  # never trained
+    [(count, computed)] = rows(
+        engine, "SELECT count(*), max(computed_at) IS NOT NULL FROM miss_models"
+    )
+    assert (count, computed) == (1, True)
+
+
+async def test_a_player_never_synced_isnt_kept(db: AsyncEngine, engine: Engine) -> None:
+    assert await save(db, "nobody", miss_model(miss_effect("gap_ms"))) is None
+    assert rows(engine, "SELECT count(*) FROM miss_models") == [(0,)]
+
+
+async def test_the_model_goes_with_its_player(db: AsyncEngine, engine: Engine) -> None:
+    await save(db, "peppy", miss_model(miss_effect("gap_ms")))
+
+    sql(engine, "DELETE FROM players WHERE osu_id = 2")
+
+    assert rows(engine, "SELECT count(*) FROM miss_models") == [(0,)]
+
+
+async def test_the_report_tells_the_reasons(db: AsyncEngine) -> None:
+    await save(db, "peppy", miss_model(miss_effect("gap_ms", 1.36, notes=1291)))
+
+    async with async_sessionmaker(db)() as session:
+        facts = await gather_facts(session, 2)
+    body = (await call(db, "POST", "/players/2/report")).json()
+
+    assert facts is not None and facts.miss is not None
+    assert [r["text"] for r in body["miss_reasons"]] == [
+        "Notes 66 to 162 ms after the last one: 3.0% of 1291 missed (x1.36 the odds)."
+    ]
+    # Streamed too, in the report event.
+    got = events(await call(db, "POST", "/players/2/report", headers=STREAM))
+    assert got[-1]["report"]["miss_reasons"] == body["miss_reasons"]
+
+
+async def test_no_model_no_reasons(db: AsyncEngine) -> None:
+    assert (await call(db, "POST", "/players/2/report")).json()["miss_reasons"] == []

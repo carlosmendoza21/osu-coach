@@ -166,6 +166,29 @@ describe('the report', () => {
     expect(within(section()).queryByRole('link')).toBeNull()
   })
 
+  test('the kinds of notes missed more, from the replays, before the plan', async () => {
+    const reasons = [
+      { feature: 'progress', text: 'Notes 82% to 100% of the way into a map: 3.0% of 1292 missed (x1.64 the odds).', odds: 1.64, rate: 0.03, notes: 1292 },
+      { feature: 'gap_ms', text: 'Notes 66 to 162 ms after the last one: 3.3% of 1291 missed (x1.36 the odds).', odds: 1.36, rate: 0.033, notes: 1291 },
+    ]
+    await coach()
+    await finish(coachReport({ miss_reasons: reasons }))
+
+    const headings = within(section()).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)
+    expect(headings).toEqual(['Weaknesses', 'Strengths', 'From your replays', 'Practice plan'])
+    expect(section()).toHaveTextContent("from a model trained on peppy's uploaded replays. It says what goes with misses, not why.")
+    const list = section().querySelector('.coach-misses')
+    expect(list).not.toBeNull()
+    expect(within(list as HTMLElement).getAllByRole('listitem').map((li) => li.textContent)).toEqual(reasons.map((r) => r.text))
+  })
+
+  test('no reasons, no section', async () => {
+    await coach()
+    await finish(coachReport({ miss_reasons: [] }))
+
+    expect(section()).not.toHaveTextContent('From your replays')
+  })
+
   test('a template report says so', async () => {
     await coach()
     await finish(coachReport({ source: 'template', model: null, fallback_reason: null }))

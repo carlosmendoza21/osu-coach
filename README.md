@@ -50,7 +50,9 @@ docker compose up --build
   who wrote it and `tools_used` what it looked up. `409` before the player is scored,
   `404` for an unknown player. With `REPORTS_PER_HOUR` set (production: 5), each visitor
   (IP address) gets that many reports an hour; past it, `429` with `Retry-After` and
-  when to try again. Only written reports count, not a `404` or `409`. Asked for with `Accept: text/event-stream`, it streams
+  when to try again. Only written reports count, not a `404` or `409`. For a player with
+  a trained miss model, `miss_reasons` lists up to 3 kinds of notes they miss more (see
+  Miss model). Asked for with `Accept: text/event-stream`, it streams
   instead (server-sent events): a `step` event for each thing the coach does ("Looking
   up your skills"), then the `report` (or an `error`), so a page can show a report that
   takes minutes being written
@@ -236,6 +238,21 @@ the player: late in a map is also where maps get hard. And steady doesn't mean m
 on its own, since the models share most of their notes: the tests show features with
 nothing to do with misses can be steady too, with odds that barely move.
 
+**In the coach**: the command also keeps the model for the app, in `miss_models` (how well
+it predicted, and every feature's effect, as plain data), so the app never needs XGBoost.
+"Coach me" then shows "From your replays": up to 3 kinds of notes the player misses more,
+code's facts that a model writing the words can't change. A reason is told only when the
+model beat guessing (the low end of its AUC's range over 0.5), the feature is steady (in
+most of the models), it raises the odds by a fifth or more, and at least 100 notes show it;
+and once per idea (time since the last note in ms or in beats is one). For kingred139:
+
+- Notes 82% to 100% of the way into a map: 3.0% of 1292 missed (x1.64 the odds).
+- Notes 66 to 162 ms after the last one: 3.3% of 1291 missed (x1.36 the odds).
+- Notes just before a move of 2.5 to 5.8 diameters: 2.0% of 1285 missed (x1.26 the odds).
+
+Its misses are missed presses (113), not osu!'s count (76), which the report's evidence
+uses. A model is only as new as its last run of the command.
+
 XGBoost and scikit-learn are dev dependencies: the app's image doesn't have them.
 
 ### Frontend
@@ -284,7 +301,7 @@ endpoint), the evals that need no model (`check` and `recheck`), and the product
 On Windows, async database code needs a selector event loop (psycopg can't use the
 default one); `tests/conftest.py` sets it for the tests, and the worker task sets it too.
 
-**Unit tests** ([`tests/unit/`](tests/unit), 1620 tests): call the code directly with nothing
+**Unit tests** ([`tests/unit/`](tests/unit), 1651 tests): call the code directly with nothing
 running. `respx` fakes the osu! token endpoint (and blocks any unmocked request),
 `fakeredis` stands in for Redis, and the rate limiter gets a fake clock, so a 60 s window
 runs instantly.
@@ -683,6 +700,13 @@ column. A press against the 300 and 50 windows at their edges, far too early, an
 - The report; the command writing it with LF, listing players, and refusing without
   touching an earlier report: no replays, 4 maps (5 are enough), misses on one map only
 
+*The coach's miss reasons* (31): which are told, each rule at its edge (the AUC's low end
+at 0.5, half the models, odds of x1.2, 100 notes), never notes without a value, the
+strongest 3 first, once per idea; how each feature's notes are named (yes and no too);
+what the command saves (the best model's score, no NaN in JSON); the reasons in the
+template report, kept when a model writes the words, none without a model, and kept in
+an eval case.
+
 *Miss model explanations* (27), on the same made-up notes: SHAP values that add up to the
 prediction with one base value; the planted rule as the top feature, most important first,
 steady in every model, with fast notes raising the odds and slow ones lowering them (and
@@ -837,7 +861,7 @@ statements are compiled to Postgres SQL:
 - The response has exactly the profile's fields, with the time in UTC; a username, a
   decimal or no id at all isn't an osu! id (`422`, `404`); the endpoint is documented
 
-**Integration tests** ([`tests/integration/`](tests/integration), 405 tests with the 23
+**Integration tests** ([`tests/integration/`](tests/integration), 410 tests with the 23
 replays in `data/replays/`, 4 each): use real
 Redis, real time, real processes, and the real osu! API with the credentials in `.env`.
 They skip with the reason if Redis isn't running (`docker compose up -d redis`) or the
@@ -1073,7 +1097,7 @@ maps written in by hand:
   skill and comfort level; `404` for an unknown player, `409` before scoring, `422` for
   a non-number, and an empty list for a player scored before recommendations existed
 
-*Coaching facts and report* (28, Postgres; also run in CI): a player's replays matched by
+*Coaching facts and report* (33, Postgres; also run in CI): a player's replays matched by
 name in any letter case, only analyzed ones, not someone else's: their count, mean UR,
 notes per pattern and miss rate per pattern from the stored results; none without
 replays; no UR when none was measured. A player's facts: their username, scores, plays
@@ -1094,7 +1118,9 @@ stream too; a `404` or `409` never uses it up; a second before the hour is up st
 refused (`Retry-After: 1`), and a report again on the hour (refusals weren't counted);
 each visitor counted apart through the real dependency, the same one from another port
 not. The tests set the limit themselves, so a `REPORTS_PER_HOUR` in `.env` can't reach
-them.
+them. A miss model is kept for a player found by name in any letter case, replaced when
+kept again, not kept for a player never synced, and deleted with its player; the report
+tells its reasons, as JSON and streamed, and none without one.
 
 *A real judge* (1, needs Ollama with bonsai-2:9b or `OLLAMA_JUDGE_MODEL` pulled; skips
 with the reason otherwise, as in CI): it grades a template report on every criterion,
@@ -1149,7 +1175,7 @@ right one, and Postgres refusing the dev password from inside the stack's networ
 
 **Frontend tests** ([`frontend/`](frontend), Vitest; also run in CI):
 
-*Unit* (347, `npm test`), with `fetch` replaced:
+*Unit* (349, `npm test`), with `fetch` replaced:
 - `api.ts`: each call's URL, under the proxied `/api`, with player names escaped (a space,
   a slash or a `?` can't break the path); an upload posts the file as the `file` form
   field, without a hand-set Content-Type (the browser adds multipart's boundary); the JSON
@@ -1210,14 +1236,15 @@ right one, and Postgres refusing the dev password from inside the stack's networ
   (a "★" split between two chunks still decoded whole), a last event without its blank
   line, an empty stream, a `409` or `404` as an `ApiError` with its reason, and the
   signal passed on so it can be cancelled
-- The Coach panel (23, on fake timers, with a stream the test feeds): before, a button
+- The Coach panel (25, on fake timers, with a stream the test feeds): before, a button
   and nothing asked; while it runs, the latest step with the time so far (1:05 after 65
   s), the earlier steps below, the button off; the report: who wrote it (the model, or
   templates and why the model's words weren't used), the summary, each weakness in
   order with its explanation and evidence, the strengths, the plan, and a link to the
   practice maps (none without maps); asking again replaces the report; a `409`, a `404`,
   a `500`, no answer, an `error` event and a stream that ends early each explained, and a
-  `429` shows the API's words with when to try again;
+  `429` shows the API's words with when to try again; the kinds of notes missed more,
+  under "From your replays" before the plan, and no such section without them;
   leaving cancels the request, asking again cancels the last, and no clock is left
   ticking. On the page it sits between the skills and the practice maps (which have the
   id its link goes to), and asks for nothing until the button is pressed
@@ -1544,6 +1571,14 @@ Both suites were checked against deliberately broken code:
   full model, the top 3, least important first, riskiest as safest, the unit twice, missing
   values as a number, half the models as steady, no counts. One first got through (a
   value just over a group's worth; a test was added)
+- The coach's miss reasons (24 breaks, on a copy of the project): any model trusted or
+  one at 0.5, half the models as most, any odds or a fifth not enough, too few notes,
+  notes without a value as a reason, more than 3, weakest first, an idea told twice,
+  yes and no swapped, the unit twice, rates as shares; NaN saved, another model's score
+  saved; no reasons in the report or in eval cases; names matched by letter case, an
+  earlier model kept, no time kept, the model not loaded for the coach; the panel hiding
+  the reasons or showing an empty section. One first got through (another model's score;
+  the test now has three models)
 - The eval report (13 breaks): judgement names matched inside numbers or not removed, a
   refused answer not kept, `recheck` never finding a difference or missing a check added,
   passing with nothing saved, judged-only folders as writers, lowest grades not capped or
@@ -1605,7 +1640,8 @@ src/osu_coach/
   stacking.py  notes at one spot, drawn a little apart (and hit where they're drawn)
   miss/        the miss model: note features (features.py), a player's data (data.py),
                training and held-out scores (model.py), why it predicts what it does
-               (explain.py), its report, the command
+               (explain.py), its report, the command, and what the coach tells a
+               player from it (reasons.py, without XGBoost)
   analysis.py  analyze a stored replay: judge it, store UR, timing bias, aim, hit by hit
   charts.py    the data behind a replay's charts: each note's timing, aim, place; cursor grid
   attributes.py  osu!'s aim/speed difficulty for each played map and mods (fetch_attributes)

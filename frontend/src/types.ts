@@ -206,6 +206,16 @@ export interface CoachReport {
   tools_used: string[]
   fallback_reason: string | null // why a model's words weren't used
   rejected_words: string | null // the model's words when they were refused
+  miss_reasons: MissReason[] // kinds of notes they miss more, from their replays; often none
+}
+
+// A kind of note a player misses more, from the miss model trained on their replays.
+export interface MissReason {
+  feature: string // e.g. "gap_ms"
+  text: string // "Notes 66 to 162 ms after the last one: 3.3% of 1291 missed (x1.36 the odds)."
+  odds: number // how much these notes move the odds of a miss
+  rate: number // how often they were missed
+  notes: number // how many notes it rests on
 }
 
 // The report as a stream (server-sent events): steps while the coach works, then the report.

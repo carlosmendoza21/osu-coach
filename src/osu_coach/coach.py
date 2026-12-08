@@ -23,6 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from osu_coach.analysis import results_by_pattern
+from osu_coach.miss.reasons import MissModel, MissReason, coaching_reasons, load_model
 from osu_coach.models import Beatmap, Player, Recommendation, Replay
 from osu_coach.models import SkillProfile as SkillProfileRow
 from osu_coach.skills import SKILLS, Play, load_plays
@@ -77,6 +78,9 @@ class Report(BaseModel):
     fallback_reason: str | None = None
     # The model's words when they were refused, as it wrote them: to see why (evals).
     rejected_words: str | None = None
+    # Kinds of notes the player misses more, from their miss model (see osu_coach.miss);
+    # none without a trusted model. Code's facts: a model writing the words can't change them.
+    miss_reasons: list[MissReason] = []
 
 
 # ---------- Facts ----------
@@ -98,6 +102,7 @@ class CoachFacts:
     plays: list[Play]
     replays: ReplayFacts | None
     maps: list[ReportMap] = field(default_factory=list)
+    miss: MissModel | None = None  # their miss model, if one has been trained
 
 
 async def replay_facts(session: AsyncSession, username: str) -> ReplayFacts | None:
@@ -161,6 +166,7 @@ async def gather_facts(session: AsyncSession, osu_id: int) -> CoachFacts | None:
         plays=plays,
         replays=await replay_facts(session, player.username),
         maps=await report_maps(session, osu_id),
+        miss=await load_model(session, osu_id),
     )
 
 
@@ -341,4 +347,5 @@ def template_report(facts: CoachFacts) -> Report:
         weaknesses=weaknesses,
         plan=plan,
         maps=facts.maps,
+        miss_reasons=coaching_reasons(facts.miss),
     )

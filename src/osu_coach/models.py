@@ -20,7 +20,7 @@ from sqlalchemy import (
     String,
     func,
 )
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -268,6 +268,27 @@ class MapVector(Base):
     built_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+class MissModelRow(Base):
+    """What the app keeps of a player's miss model (see osu_coach.miss): trained offline,
+    as plain data. `effects` is a list of osu_coach.miss.reasons.SavedEffect."""
+
+    __tablename__ = "miss_models"
+
+    # CASCADE: the model belongs to the player.
+    player_id: Mapped[int] = mapped_column(
+        BigInteger, ForeignKey("players.osu_id", ondelete="CASCADE"), primary_key=True
+    )
+    replays: Mapped[int] = mapped_column(Integer)
+    maps: Mapped[int] = mapped_column(Integer)
+    notes: Mapped[int] = mapped_column(Integer)
+    missed: Mapped[int] = mapped_column(Integer)
+    auc: Mapped[float] = mapped_column(Float)  # on maps it hadn't seen
+    auc_low: Mapped[float] = mapped_column(Float)  # its 95% range
+    auc_high: Mapped[float] = mapped_column(Float)
+    effects: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
+    computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Recommendation(Base):

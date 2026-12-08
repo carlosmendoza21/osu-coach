@@ -2,7 +2,8 @@
 
   python -m osu_coach.miss                 who has analyzed replays, and how many
   python -m osu_coach.miss kingred139      write evals/MISS_MODEL.md: how well it predicts
-                                           on maps it hasn't seen, and what it looks at
+                                           on maps it hasn't seen, and what it looks at;
+                                           and keep that for the coach (miss_models)
 
 Reads the database (docker compose up -d postgres redis); a map's file is downloaded from
 osu! if it isn't in data/beatmaps yet. The models are in the dev dependencies only: the
@@ -11,6 +12,7 @@ app itself doesn't need them.
 
 import argparse
 import asyncio
+import math
 import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -22,9 +24,10 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from osu_coach.config import get_settings
-from osu_coach.miss.data import ReplayCount, load_dataset, players
-from osu_coach.miss.explain import explain
-from osu_coach.miss.model import Dataset, evaluate
+from osu_coach.miss.data import ReplayCount, load_dataset, players, save_model
+from osu_coach.miss.explain import Effect, explain
+from osu_coach.miss.model import Dataset, Result, evaluate
+from osu_coach.miss.reasons import MissModel, SavedEffect, SavedRange
 from osu_coach.miss.report import build_report
 from osu_coach.osu.files import BeatmapFiles
 from osu_coach.osu.ratelimiter import RateLimiter
@@ -48,6 +51,38 @@ async def read(player: str | None) -> tuple[list[ReplayCount], Dataset | None]:
             return [], await load_dataset(session, files, player)
     finally:
         await redis.aclose()
+        await engine.dispose()
+
+
+def saved_model(data: Dataset, missed: Result, effects: list[Effect]) -> MissModel:
+    """What the app keeps: the model's held-out score for missed notes, and the effects."""
+    best = missed.scores[-1]
+    assert best.auc is not None and best.low is not None and best.high is not None
+
+    def saved_range(low: float, high: float, notes: int, odds: float, rate: float) -> SavedRange:
+        known = not math.isnan(low)
+        return SavedRange(low=low if known else None, high=high if known else None,
+                          notes=notes, odds=odds, rate=rate)  # fmt: skip
+
+    return MissModel(
+        replays=data.replays, maps=len(np.unique(data.maps)), notes=missed.notes,
+        missed=missed.count, auc=best.auc, auc_low=best.low, auc_high=best.high,
+        effects=[
+            SavedEffect(feature=e.feature, importance=e.importance, steady=e.steady,
+                        models=e.models,
+                        ranges=[saved_range(r.low, r.high, r.notes, r.odds, r.rate)
+                                for r in e.ranges])
+            for e in effects
+        ],
+    )  # fmt: skip
+
+
+async def save(player: str, model: MissModel) -> int | None:
+    engine = create_async_engine(get_settings().database_url)
+    try:
+        async with async_sessionmaker(engine)() as session:
+            return await save_model(session, player, model)
+    finally:
         await engine.dispose()
 
 
@@ -96,6 +131,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     text = build_report(args.player, data, results, datetime.now(UTC).date(), effects)
     args.out.write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {args.out}")
+    model = saved_model(data, results[0], effects)
+    osu_id = asyncio.run(save(args.player, model), loop_factory=asyncio.SelectorEventLoop)
+    if osu_id is None:
+        print(f"not kept for the coach: {args.player} isn't a synced player (search for them)")
+    else:
+        print(f"kept for the coach: player {osu_id}")
     return 0
 
 

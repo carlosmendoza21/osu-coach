@@ -1,16 +1,19 @@
-"""The miss model's data: a player's analyzed replays, note by note."""
+"""The miss model's data: a player's analyzed replays, note by note, and what's kept of
+the model for the app."""
 
 import asyncio
 from dataclasses import dataclass
 
 import numpy as np
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from osu_coach.difficulty import play_conditions
 from osu_coach.miss.features import FEATURES, note_features, press_results, row
 from osu_coach.miss.model import Dataset
-from osu_coach.models import Replay, ReplayHit
+from osu_coach.miss.reasons import MissModel
+from osu_coach.models import MissModelRow, Player, Replay, ReplayHit
 from osu_coach.osu.files import BeatmapFiles
 from osu_coach.osufile import parse_osu
 
@@ -74,3 +77,23 @@ async def load_dataset(session: AsyncSession, files: BeatmapFiles, player: str) 
         maps=np.array(maps, dtype=np.int64),
         replays=len(replays),
     )
+
+
+async def save_model(session: AsyncSession, player: str, model: MissModel) -> int | None:
+    """Keep a player's miss model for the app, replacing any earlier one. The player is
+    found by name, in any letter case; None (nothing saved) if they haven't been synced."""
+    osu_id = await session.scalar(
+        select(Player.osu_id).where(func.lower(Player.username) == player.lower())
+    )
+    if osu_id is None:
+        return None
+    values = {"player_id": osu_id, **model.model_dump(mode="json"), "computed_at": func.now()}
+    stmt = insert(MissModelRow).values(values)
+    await session.execute(
+        stmt.on_conflict_do_update(
+            index_elements=[MissModelRow.player_id],
+            set_={k: stmt.excluded[k] for k in values if k != "player_id"},
+        )
+    )
+    await session.commit()
+    return int(osu_id)

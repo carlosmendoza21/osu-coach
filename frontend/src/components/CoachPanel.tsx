@@ -74,6 +74,20 @@ function Report({ report }: { report: CoachReport }) {
           <Note key={n.skill} note={n} />
         ))}
       </ul>
+      {report.miss_reasons.length > 0 && (
+        <>
+          <h4>From your replays</h4>
+          <p className="muted">
+            Notes you miss more often, from a model trained on {report.username}'s uploaded replays. It says
+            what goes with misses, not why.
+          </p>
+          <ul className="coach-misses">
+            {report.miss_reasons.map((r) => (
+              <li key={r.feature}>{r.text}</li>
+            ))}
+          </ul>
+        </>
+      )}
       <h4>Practice plan</h4>
       <ol className="coach-plan">
         {report.plan.map((p) => (

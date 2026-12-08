@@ -13,7 +13,8 @@ from osu_coach.miss import __main__ as cli
 from osu_coach.miss.explain import Effect, Range, contributions, explain, ranges, top_features
 from osu_coach.miss.features import FEATURES
 from osu_coach.miss.model import trees
-from osu_coach.miss.report import LABELS, build_report, range_text
+from osu_coach.miss.reasons import LABELS
+from osu_coach.miss.report import build_report, range_text
 from tests.unit.test_miss_model import dataset, fake_read, few_draws
 
 __all__ = ["few_draws"]  # the fixture, shared

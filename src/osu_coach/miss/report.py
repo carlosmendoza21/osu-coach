@@ -1,61 +1,18 @@
 """The miss model's report (evals/MISS_MODEL.md)."""
 
-import math
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from datetime import date
 
 import numpy as np
 
+from osu_coach.miss import reasons
 from osu_coach.miss.explain import TOP, Effect, Range
 from osu_coach.miss.model import Dataset, Result
-
-
-def ms(v: float) -> str:
-    return f"{v:.0f} ms"
-
-
-def diameters(v: float) -> str:
-    return f"{v:.1f} diameters"
-
-
-def yes_no(v: float) -> str:
-    return "yes" if v else "no"
-
-
-# What each feature is called in the report, and how its values are written.
-LABELS: dict[str, tuple[str, Callable[[float], str]]] = {
-    "travel": ("Distance from the last note", diameters),
-    "free_ms": ("Time to get there", ms),
-    "gap_ms": ("Time since the last note", ms),
-    "speed": ("Speed needed", lambda v: f"{v:.0f} diameters/s"),
-    "angle": ("Angle between the moves", lambda v: f"{v:.0f}°"),
-    "slider": ("A slider's head", yes_no),
-    "after_slider": ("Right after a slider", yes_no),
-    "run": ("Quick notes in a row", lambda v: f"{v:.0f}"),
-    "beat_fraction": ("Time since the last note, in beats", lambda v: f"{v:.2f} beats"),
-    "next_gap_ms": ("Time to the next note", ms),
-    "next_travel": ("Distance to the next note", diameters),
-    "bpm": ("BPM", lambda v: f"{v:.0f}"),
-    "approach_ms": ("Approach time", ms),
-    "window_ms": ("300 window", ms),
-    "radius_px": ("Circle radius", lambda v: f"{v:.1f} px"),
-    "progress": ("How far into the map", lambda v: f"{v:.0%}"),
-}
+from osu_coach.miss.reasons import LABELS
 
 
 def range_text(feature: str, r: Range) -> str:
-    """ "162 to 176 ms", "0 ms", or "none" for notes without a value (the first note,
-    either side of a spinner)."""
-    if math.isnan(r.low):
-        return "none"
-    write = LABELS[feature][1]
-    low, high = write(r.low), write(r.high)
-    if low == high:
-        return low
-    number, _, unit = low.partition(" ")
-    if unit and high.endswith(" " + unit):  # "0.5 to 1.5 diameters", not the unit twice
-        return f"{number} to {high}"
-    return f"{low} to {high}"
+    return reasons.range_text(feature, r.low, r.high)
 
 
 def effect_lines(effects: Sequence[Effect]) -> list[str]:

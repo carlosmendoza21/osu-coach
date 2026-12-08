@@ -72,7 +72,7 @@ const DETAIL = { replay: 1, beatmap: 1, status: 1, judged: 1, matches_official: 
   by_pattern: 1 } satisfies Record<keyof ReplayDetail, 1>
 const REPORT = { player_id: 1, username: 1, source: 1, summary: 1, strengths: 1, weaknesses: 1,
   plan: 1, maps: 1, model: 1, tools_used: 1, fallback_reason: 1,
-  rejected_words: 1 } satisfies Record<keyof CoachReport, 1>
+  rejected_words: 1, miss_reasons: 1 } satisfies Record<keyof CoachReport, 1>
 const NOTE_FIELDS = { skill: 1, score: 1, evidence: 1, explanation: 1 } satisfies Record<keyof SkillNote, 1>
 const STEP_FIELDS = { skill: 1, text: 1 } satisfies Record<keyof PlanStep, 1>
 const REPORT_MAP = { beatmap_id: 1, name: 1, star_rating: 1, reason: 1 } satisfies Record<keyof ReportMap, 1>
