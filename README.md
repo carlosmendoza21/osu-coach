@@ -301,7 +301,7 @@ endpoint), the evals that need no model (`check` and `recheck`), and the product
 On Windows, async database code needs a selector event loop (psycopg can't use the
 default one); `tests/conftest.py` sets it for the tests, and the worker task sets it too.
 
-**Unit tests** ([`tests/unit/`](tests/unit), 1651 tests): call the code directly with nothing
+**Unit tests** ([`tests/unit/`](tests/unit), 1653 tests): call the code directly with nothing
 running. `respx` fakes the osu! token endpoint (and blocks any unmocked request),
 `fakeredis` stands in for Redis, and the rate limiter gets a fake clock, so a 60 s window
 runs instantly.
@@ -690,7 +690,7 @@ a spinner); runs of quick notes; the angle and place in the map; real time with 
 map's difficulty; a note that starts before the last slider ended; each feature in its
 column. A press against the 300 and 50 windows at their edges, far too early, and never.
 
-*Miss model* (17), on made-up notes whose misses follow a known rule:
+*Miss model* (19), on made-up notes whose misses follow a known rule, with no database:
 - Each map is predicted from the others only (a spy model records what it was trained on),
   also when the others have no misses to learn from
 - A rule in the notes is found (AUC over 0.8, chances near what happened), random misses
@@ -699,6 +699,9 @@ column. A press against the 300 and 50 windows at their edges, far too early, an
   the safest notes to the riskiest, undefined features accepted
 - The report; the command writing it with LF, listing players, and refusing without
   touching an earlier report: no replays, 4 maps (5 are enough), misses on one map only
+- The command keeping the model for the player asked about, saying so when they were never
+  synced; and any database connection from these tests fails (once, they wrote to the dev
+  database)
 
 *The coach's miss reasons* (31): which are told, each rule at its edge (the AUC's low end
 at 0.5, half the models, odds of x1.2, 100 notes), never notes without a value, the

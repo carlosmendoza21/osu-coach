@@ -2,9 +2,10 @@
 notes whose misses follow a known rule. No database; data loading is tested against
 Postgres in tests/integration/test_miss_live.py."""
 
+import asyncio
 from datetime import date
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 import numpy as np
 import pytest
@@ -26,6 +27,7 @@ from osu_coach.miss.model import (
 )
 from osu_coach.miss.report import build_report
 
+save_for_real = cli.save  # before any test replaces it
 SPEED, SLIDER, PROGRESS = (FEATURES.index(n) for n in ("speed", "slider", "progress"))
 
 
@@ -201,17 +203,32 @@ def test_the_report() -> None:
 # ---------- The command ----------
 
 
-def fake_read(monkeypatch: pytest.MonkeyPatch, data: Dataset | None) -> None:
+def fake_read(monkeypatch: pytest.MonkeyPatch, data: Dataset | None,
+              osu_id: int | None = 2) -> list[tuple[str, Any]]:  # fmt: skip
+    """The command with made-up data and no database: what it would keep is recorded
+    (kept for player `osu_id`; None: a player never synced), and any connection fails."""
+    kept: list[tuple[str, Any]] = []
+
     async def read(player: str | None) -> tuple[list[ReplayCount], Dataset | None]:
         return ([ReplayCount("peppy", 20)], None) if player is None else ([], data)
 
+    async def save(player: str, model: Any) -> int | None:
+        kept.append((player, model))
+        return osu_id
+
+    def no_database(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("a unit test reached for the database")
+
     monkeypatch.setattr(cli, "read", read)
+    monkeypatch.setattr(cli, "save", save)
+    monkeypatch.setattr(cli, "create_async_engine", no_database)
+    return kept
 
 
 def test_the_command_writes_the_report(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    fake_read(monkeypatch, dataset())
+    kept = fake_read(monkeypatch, dataset())
     out = tmp_path / "new" / "MISS.md"
 
     assert cli.main(["peppy", "--out", str(out)]) == 0
@@ -219,7 +236,30 @@ def test_the_command_writes_the_report(
     raw = out.read_bytes()
     assert raw.startswith(b"# Miss model\n") and b"\r\n" not in raw
     assert b"## Missed notes" in raw and b"## Notes hit outside the 300 window" in raw
-    assert "XGBoost" in capsys.readouterr().out
+    printed = capsys.readouterr().out
+    assert "XGBoost" in printed
+    # And kept for the coach, for the player asked about.
+    [(player, model)] = kept
+    assert (player, model.maps, len(model.effects)) == ("peppy", 8, len(FEATURES))
+    assert printed.endswith("kept for the coach: player 2\n")
+
+
+def test_a_player_never_synced_isnt_kept(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake_read(monkeypatch, dataset(), osu_id=None)
+
+    assert cli.main(["peppy", "--out", str(tmp_path / "MISS.md")]) == 0  # the report is written
+    assert capsys.readouterr().out.endswith(
+        "not kept for the coach: peppy isn't a synced player (search for them)\n"
+    )
+
+
+def test_unit_tests_never_reach_the_database(monkeypatch: pytest.MonkeyPatch) -> None:
+    # The command's own save, unreplaced, would connect: here that fails instead.
+    fake_read(monkeypatch, dataset())
+    with pytest.raises(AssertionError, match="reached for the database"):
+        asyncio.run(save_for_real("peppy", cast(Any, None)))
 
 
 def test_without_a_player_it_lists_them(
